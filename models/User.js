@@ -1,0 +1,79 @@
+import { DataTypes } from "sequelize";
+import sequelize from "../db.js";
+import bcrypt from "bcrypt";
+import Graduate from "./Graduate.js";
+
+const SALT_ROUNDS = 10;
+
+const isBcryptHash = (s) => typeof s === "string" && /^\$2[aby]\$\d{2}\$/.test(s);
+
+const User = sequelize.define("User", {
+  userId: {
+    type: DataTypes.INTEGER,
+    autoIncrement: true,
+    primaryKey: true,
+  },
+  firstName: {
+    type: DataTypes.STRING,
+    allowNull: false
+  },
+  lastName: {
+    type: DataTypes.STRING,
+    allowNull: false
+  },
+  fullName: {
+    type: DataTypes.VIRTUAL,
+    get() {
+      return `${this.firstName} ${this.lastName}`;
+    }
+  },
+  nationalId: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  phoneNumber: {
+    type: DataTypes.STRING,
+    allowNull: true,
+    validate: { isNumeric: true, len: [10, 15] }
+  },
+  password: {
+    type: DataTypes.STRING,
+    allowNull: false,
+    validate: { len: [8, 100] } 
+  },
+  roleId: {
+    type: DataTypes.INTEGER, // 1 = Admin, 2 = Graduate
+    allowNull: false,
+  }
+}, {
+  timestamps: true,
+  paranoid: true,
+  defaultScope: {
+    attributes: { exclude: ['password'] }
+  },
+  hooks: {
+  beforeCreate: async (user) => {
+    if (user.password && !isBcryptHash(user.password)) {
+      user.password = await bcrypt.hash(user.password, SALT_ROUNDS);
+    }
+  },
+  beforeUpdate: async (user) => {
+    if (user.changed('password') && !isBcryptHash(user.password)) {
+      user.password = await bcrypt.hash(user.password, SALT_ROUNDS);
+    }
+  }
+}
+});
+
+User.addScope('withPassword', {
+  attributes: { include: ['password'] }
+});
+
+User.prototype.checkPassword = async function(password) {
+  return await bcrypt.compare(password, this.password);
+};
+Graduate.belongsTo(User, { foreignKey: "userId", onDelete: "CASCADE" });
+
+// المستخدم يمكن أن يكون له Graduate واحد فقط (أو أكثر حسب الحالة)
+User.hasOne(Graduate, { foreignKey: "userId" });
+export default User;
