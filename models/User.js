@@ -2,6 +2,7 @@ import { DataTypes } from "sequelize";
 import sequelize from "../db.js";
 import bcrypt from "bcrypt";
 import Graduate from "./Graduate.js";
+import Admin from "./Admin.js";
 
 const SALT_ROUNDS = 10;
 
@@ -56,15 +57,30 @@ const User = sequelize.define("User", {
     if (user.password && !isBcryptHash(user.password)) {
       user.password = await bcrypt.hash(user.password, SALT_ROUNDS);
     }
+   trimStringFields(user);
   },
   beforeUpdate: async (user) => {
     if (user.changed('password') && !isBcryptHash(user.password)) {
       user.password = await bcrypt.hash(user.password, SALT_ROUNDS);
     }
+   trimStringFields(user);
   }
 }
 });
-
+async function trimStringFields(user) {
+  if (user.firstName) {
+    user.firstName = user.firstName.trim();
+  }
+  if (user.lastName) {
+    user.lastName = user.lastName.trim();
+  }
+  if (user.nationalId) {
+    user.nationalId = user.nationalId.trim();
+  }
+  if (user.phoneNumber) {
+    user.phoneNumber = user.phoneNumber.trim();
+  }
+}
 User.addScope('withPassword', {
   attributes: { include: ['password'] }
 });
@@ -73,6 +89,7 @@ User.prototype.checkPassword = async function(password) {
   return await bcrypt.compare(password, this.password);
 };
 Graduate.belongsTo(User, { foreignKey: "userId", onDelete: "CASCADE" });
+Admin.belongsTo(User, { foreignKey: "userId", onDelete: "CASCADE" });
 
 // المستخدم يمكن أن يكون له Graduate واحد فقط (أو أكثر حسب الحالة)
 User.hasOne(Graduate, { foreignKey: "userId" });

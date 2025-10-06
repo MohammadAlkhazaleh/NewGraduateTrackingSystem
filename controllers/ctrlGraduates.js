@@ -45,7 +45,7 @@ const getGraduates = async (req, res) => {
 };
 
 const AddGraduate = async (req, res) => {
-  const { currentUserId } = req.user;
+  const currentUserId  = req.user.userId;
   const { userId, batchNumber, institute, major, age, region, graduationDate, Status, SocialSecurityNumber } = req.body;
 
   try {
@@ -63,7 +63,8 @@ const AddGraduate = async (req, res) => {
       updatedBy: null,
       deletedBy: null
 
-    });
+    }, { createdBy: currentUserId } 
+    );
 
     logAction({ level: "info", action: "AddGraduate", status: "success", message: `Graduate created`, userId: currentUserId, ip: req.ip });
 
@@ -75,14 +76,14 @@ const AddGraduate = async (req, res) => {
 };
 
 const UpdateGraduate = async (req, res) => {
-  const { userId } = req.user;
+  const updatedBy = req.user.userId;
   const { GraduateId } = req.params;
   const { batchNumber, institute, major, age, region, graduationDate, Status, SocialSecurityNumber } = req.body;
 
   try {
     const graduate = await Graduate.findByPk(GraduateId);
     if (!graduate) {
-      logAction({ level: "warn", action: "UpdateGraduate", status: "fail", message: "Graduate not found", userId, ip: req.ip });
+      logAction({ level: "warn", action: "UpdateGraduate", status: "fail", message: "Graduate not found", updatedBy, ip: req.ip });
       return res.status(404).json({ error: "Graduate not found" });
     }
 
@@ -95,38 +96,35 @@ const UpdateGraduate = async (req, res) => {
       graduationDate,
       Status,
       SocialSecurityNumber,
-      updatedBy: userId
-    });
+    }, {  updatedBy: updatedBy });
 
-    logAction({ level: "info", action: "UpdateGraduate", status: "success", message: "Graduate updated", userId, ip: req.ip });
+    logAction({ level: "info", action: "UpdateGraduate", status: "success", message: "Graduate updated", updatedBy, ip: req.ip });
 
     res.status(200).json({ graduate });
   } catch (err) {
-    logAction({ level: "error", action: "UpdateGraduate", status: "fail", message: err.message, userId, ip: req.ip });
+    logAction({ level: "error", action: "UpdateGraduate", status: "fail", message: err.message, updatedBy, ip: req.ip });
     res.status(500).json({ error: err.message });
   }
 };
 
 const DeleteGraduate = async (req, res) => {
-  const { userId } = req.user; 
+  const  deletedBy = req.user.userId; 
   const { GraduateId } = req.params;
 
   try {
     const graduate = await Graduate.findByPk(GraduateId);
     if (!graduate) {
-      logAction({ level: "warn", action: "DeleteGraduate", status: "fail", message: "Graduate not found", userId, ip: req.ip });
+      logAction({ level: "warn", action: "DeleteGraduate", status: "fail", message: "Graduate not found", deletedBy, ip: req.ip });
       return res.status(404).json({ error: "Graduate not found" });
     }
 
-    graduate.deletedBy = userId;
-    await graduate.save(); 
-    await graduate.destroy(); // soft delete handled if Sequelize paranoid=true
+    await graduate.destroy({deletedBy:deletedBy}); 
 
-    logAction({ level: "info", action: "DeleteGraduate", status: "success", message: "Graduate deleted", userId, ip: req.ip });
+    logAction({ level: "info", action: "DeleteGraduate", status: "success", message: "Graduate deleted", deletedBy, ip: req.ip });
 
     res.status(200).json({ message: "Graduate deleted successfully (soft delete)" });
   } catch (err) {
-    logAction({ level: "error", action: "DeleteGraduate", status: "fail", message: err.message, userId, ip: req.ip });
+    logAction({ level: "error", action: "DeleteGraduate", status: "fail", message: err.message, deletedBy, ip: req.ip });
     res.status(500).json({ error: err.message });
   }
 };

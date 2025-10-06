@@ -2,9 +2,6 @@ import {DataTypes} from "sequelize"
 import Sequlize from "../db.js"
 import User from "./User.js"
 
-
-
-
 const Job = Sequlize.define("Job", {
   jobId: {
     type: DataTypes.INTEGER,
@@ -43,18 +40,11 @@ const Job = Sequlize.define("Job", {
     type: DataTypes.STRING,
     allowNull: false,
     },
-    createdBy:{
-    type: DataTypes.INTEGER,
-    allowNull: false,
-    },//Admin Id that post the job, GradauteId who fills the job and company data that he works for..
     postDate: {
     type: DataTypes.DATE,
     allowNull: true
     },
-    updatedBy:{
-    type: DataTypes.INTEGER,
-    allowNull: true,
-    } ,
+    
     applicationDeadline: {
     type: DataTypes.DATE,
     allowNull: true
@@ -75,11 +65,36 @@ const Job = Sequlize.define("Job", {
     allowNull: true,
     validate: {
     isIn: [["مفتوحة", "مغلقة"]]
-  }
+  },
+  createdBy:{
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    },//Admin Id that post the job, GradauteId who fills the job and company data that he works for..
+    
+    updatedBy:{
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    },
+    deletedBy:{
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    }
 }
   }, {
   timestamps: true,
   paranoid: true,
+  hooks :{
+  beforeCreate: (job,options) => {
+      trimStringFields(job);
+      job.createdBy =options.userId;
+   },
+  beforeUpdate: (job,options) => {
+      trimStringFields(job);
+      job.updatedBy =options.userId;
+   },
+   beforeDestroy: (job,options) => {
+      job.deletedBy = options.userId;
+   }},
   indexes: [
     { fields: ["employer"] },
     { fields: ["jobType"] },
@@ -88,6 +103,32 @@ const Job = Sequlize.define("Job", {
     { fields: ["status"] }
   ]
 });
+async function trimStringFields(job) {
+  if (job.title) {
+    job.title = job.title.trim();
+  } 
+  if (job.location) {
+    job.location = job.location.trim();
+  }
+  if (job.employer) {
+    job.employer = job.employer.trim();
+  }
+  if (job.salary) {
+    job.salary = job.salary.trim();
+  }
+  if (job.priority) {
+    job.priority = job.priority.trim();
+  }
+  if (job.jobType) {
+    job.jobType = job.jobType.trim();
+  }
+  if (job.workType) {
+    job.workType = job.workType.trim();
+  }
+  if (job.companyURL) {
+    job.companyURL = job.companyURL.trim();
+  }
+}
 User.hasMany(Job,{foreignKey : "createdBy"}),
 Job.belongsTo(User, { foreignKey: 'createdBy' });
 

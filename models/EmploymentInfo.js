@@ -35,8 +35,29 @@ const EmploymentInfo = sequelize.define("EmploymentInfo", {
     type: DataTypes.DATE,
     allowNull: true,
   },
+},{
+  timestamps: true,
+  paranoid: true,
+  hooks: {
+    beforeCreate: (employmentInfo,options) => {
+      createdBy = options.userId;
+      trimStringFields(employmentInfo);
+    },
+    beforeUpdate: (employmentInfo,options) => {
+      trimStringFields(employmentInfo);
+      employmentInfo.updatedBy = options.userId;
+    },
+    beforeDestroy: (employmentInfo,options) => {
+      employmentInfo.deletedBy = options.userId;
+    }
+  }
 });
-
+async function trimStringFields(employmentInfo) {
+  if (employmentInfo.OrderProgressStatus) {
+    employmentInfo.OrderProgressStatus = employmentInfo.OrderProgressStatus.trim();
+  }
+}
+    
 // ✅ إضافة الـ Hooks بشكل صحيح
 EmploymentInfo.afterCreate((employmentInfo, options) => {
   const message =
@@ -68,7 +89,7 @@ EmploymentInfo.afterUpdate((employmentInfo, options) => {
   });
 });
 
-// ⚠️ الصحيح هو afterDestroy مش afterDelete
+
 EmploymentInfo.afterDestroy((employmentInfo, options) => {
   const message =
     options.hooksMessage ||
