@@ -26,3 +26,5 @@
 {"action":"getGraduates","entityId":null,"ip":"213.139.53.87","level":"error","message":"","meta":{},"roleId":null,"status":"fail","timestamp":"2025-10-06T08:05:47.435Z","userAgent":null,"userId":1}
 {"action":"getGraduates","entityId":null,"ip":"213.139.53.87","level":"error","message":"Invalid column name 'graduateId'.","meta":{},"roleId":null,"status":"fail","timestamp":"2025-10-06T08:15:43.751Z","userAgent":null,"userId":1}
 {"action":"getGraduates","entityId":null,"ip":"213.139.53.87","level":"error","message":"Invalid column name 'age'.","meta":{},"roleId":null,"status":"fail","timestamp":"2025-10-06T08:18:30.410Z","userAgent":null,"userId":1}
+{"action":"getGraduateById","entityId":null,"ip":"::1","level":"error","message":"WHERE parameter \"userId\" has invalid \"undefined\" value","meta":{},"roleId":null,"status":"fail","timestamp":"2025-10-07T09:12:32.032Z","userAgent":null,"userId":null}
+{"action":"getGraduateById","entityId":null,"ip":"::1","level":"error","message":"Invalid column name 'graduateDate'.","meta":{},"roleId":null,"status":"fail","timestamp":"2025-10-07T09:16:40.595Z","userAgent":null,"userId":1}

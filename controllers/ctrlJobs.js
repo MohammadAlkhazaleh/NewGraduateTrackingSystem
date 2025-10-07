@@ -6,8 +6,10 @@ import { logAction } from "../utils/logger.js";
 
 // إضافة وظيفة جديدة
 const AddJob = async (req, res) => {
+  const userId = req.user.id;
+   const { title, description, location, salary, employer, priority, requirements, jobType, postDate } = req.body;
   try {
-    const { title, description, location, salary, employer, priority, requirements, jobType, postDate, userId } = req.body;
+   
 
     const newJob = await Job.create({
       title,
@@ -19,8 +21,8 @@ const AddJob = async (req, res) => {
       requirements,
       jobType,
       postDate,
-      createdBy: userId
-    });
+      
+    },{createdBy: userId});
 
     logAction({
       level: "info",
@@ -108,10 +110,12 @@ const GetJobs = async (req, res) => {
 };
 
 // الحصول على وظيفة بالمعرف (دون Response)
-const getJobById = async (jobId) => {
+const getJobById = async (req,res) => {
+  const { jobId } = req.params;
+
   try {
     const job = await Job.findByPk(jobId);
-    return job || null;
+    res.status(200).json(job);
   } catch (err) {
     logAction({
       level: "error",
@@ -120,15 +124,16 @@ const getJobById = async (jobId) => {
       status: "fail",
       message: err.message
     });
-    return null;
+    res.status(500).json({ error: err.message });
   }
 };
 
 // تحديث وظيفة
 const UpdateJob = async (req, res) => {
+
   const { jobId } = req.params;
   const { title, description, location, salary, employer, priority, requirements, jobType, postDate } = req.body;
-  const updatedBy= req.user.userId;
+  const updatedBy= req.user.id;
   try {
     const job = await Job.findByPk(jobId);
     if (!job) {
@@ -168,7 +173,7 @@ await job.update({ title, description, location, salary, employer, priority, req
 // حذف وظيفة
 const DeleteJob = async (req, res) => {
   const { jobId } = req.params;
-  const deletedBy = req.user.userId;
+  const deletedBy = req.user.id;
   try {
     const job = await Job.findByPk(jobId);
     if (!job) {
@@ -209,7 +214,7 @@ const DeleteJob = async (req, res) => {
 // العمل لوظيفة جديدة (غير موجودة)
 const workForNotExistJob = async (req, res) => {
   try {
-    const { userId } = req.user;
+    const userId  = req.user.id;
     const userGraduate = await Graduate.findOne({ where: { userId } });
 
     if (!userGraduate) {
@@ -252,8 +257,10 @@ const workForNotExistJob = async (req, res) => {
 
 // العمل لوظيفة موجودة
 const workForExistJob = async (req, res) => {
+  const userId =req.user.id;
+  const { JobId } = req.body;
   try {
-    const { JobId, userId } = req.body;
+
     const job = await getJobById(JobId);
     if (!job) return res.status(404).json({ message: "No job with this id." });
 
@@ -285,8 +292,9 @@ const workForExistJob = async (req, res) => {
 
 // التقديم على وظيفة موجودة
 const applyForExistJob = async (req, res) => {
+   const userId =req.user.id;
+  const { JobId } = req.body;
   try {
-    const { JobId, userId } = req.body;
     const job = await getJobById(JobId);
     if (!job) return res.status(404).json({ message: "No job with this id." });
 

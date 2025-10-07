@@ -27,7 +27,7 @@ const getGraduateStats = async (req, res) => {
 
 const NumberOfEmployedPerBatchAtYourRegion = async (req, res) => {
   try {
-    const { userId } = req.user;
+    const  userId  = req.user.id;
 
     const userGraduate = await Graduate.findOne({ where: { userId }, attributes: ["batchNumber", "region", "major"] });
     if (!userGraduate) {
