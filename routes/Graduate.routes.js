@@ -44,4 +44,10 @@ router.patch(
   ctrlGraduates.UpdateGraduate
 );
 
+router.get(
+  "/me",
+  authenticateToken,
+  authorizeRoles(1,2),
+  ctrlGraduates.getGraduateById
+);
 export default router;

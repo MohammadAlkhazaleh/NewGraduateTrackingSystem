@@ -128,10 +128,36 @@ const DeleteGraduate = async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 };
+const getGraduateById = async (req, res) => {
+  const { userId } = req.user.userId;
 
+  try {
+    const graduate = await Graduate.findOne({
+      where: { userId },
+      attributes: [
+        "batchNumber","institute","major","birthDate","region","graduateDate","status","socialSecurityNumber"],
+      include: [
+        {
+          model: User,
+          attributes: ["firstName", "nationalId", "phoneNumber"]
+        }
+      ]
+    });
+    if (!graduate) {
+      logAction({ level: "warn", action: "getGraduateById", status: "fail", message: "Graduate not found", userId, ip: req.ip });
+      return res.status(404).json({ message: "Graduate not found." });
+    }
+    logAction({ level: "info", action: "getGraduateById", status: "success", message: "Graduate fetched", userId, ip: req.ip });
+    return res.status(200).json({ graduate });
+  } catch (err) {
+    logAction({ level: "error", action: "getGraduateById", status: "fail", message: err.message, userId, ip: req.ip });
+    return res.status(500).json({ error: err.message });
+  } 
+};
 export default {
   getGraduates,
   AddGraduate,
   UpdateGraduate,
-  DeleteGraduate
+  DeleteGraduate,
+  getGraduateById
 };
