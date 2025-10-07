@@ -129,13 +129,13 @@ const DeleteGraduate = async (req, res) => {
   }
 };
 const getGraduateById = async (req, res) => {
-  const { userId } = req.user.userId;
+  const  userId  = req.user.id;
 
   try {
     const graduate = await Graduate.findOne({
       where: { userId },
       attributes: [
-        "batchNumber","institute","major","birthDate","region","graduateDate","status","socialSecurityNumber"],
+        "batchNumber","institute","major","birthDate","region","graduationDate","status","socialSecurityNumber"],
       include: [
         {
           model: User,

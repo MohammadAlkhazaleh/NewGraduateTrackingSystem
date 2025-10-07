@@ -2,6 +2,7 @@ import { DataTypes } from "sequelize";
 import sequelize from "../db.js";
 import Graduate from "./Graduate.js";
 import { logAction } from "../utils/logger.js";
+import { create } from "domain";
 
 // تعريف الموديل
 const EmploymentInfo = sequelize.define("EmploymentInfo", {
@@ -35,6 +36,18 @@ const EmploymentInfo = sequelize.define("EmploymentInfo", {
     type: DataTypes.DATE,
     allowNull: true,
   },
+  createdBy: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+  },
+  updatedBy: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+  },
+  deletedBy: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+  }
 },{
   timestamps: true,
   paranoid: true,
@@ -45,10 +58,10 @@ const EmploymentInfo = sequelize.define("EmploymentInfo", {
     },
     beforeUpdate: (employmentInfo,options) => {
       trimStringFields(employmentInfo);
-      employmentInfo.updatedBy = options.userId;
+      updatedBy = options.userId;
     },
-    beforeDestroy: (employmentInfo,options) => {
-      employmentInfo.deletedBy = options.userId;
+    beforeDestroy: (options) => {
+      deletedBy = options.userId;
     }
   }
 });

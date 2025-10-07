@@ -4,13 +4,13 @@ import Job from "../models/Job.js";// تأكد من استدعاء instance من
 import { logAction } from "../utils/logger.js";
 
 const AddEmploymentInfo = async (req, res) => {
-  const { userId } = req.user;
+  const  createdBy = req.user.id;
   const { StartDate, newJobId, OrderProgressStatus, EndDate } = req.body;
 
   const t = await sequelize.transaction(); 
 
   try {
-    const graduate = await Graduate.findOne({ where: { id: userId }, transaction: t });
+    const graduate = await Graduate.findOne({ where: { id: createdBy }, transaction: t });
     if (!graduate) {
       await t.rollback();
       logAction({ level: "warn", action: "AddEmploymentInfo", status: "fail", message: "Graduate not found", userId, ip: req.ip });
@@ -63,7 +63,7 @@ const AddEmploymentInfo = async (req, res) => {
 };
 
 const CheckGraduateAppliedToJob = async (req, res) => {
-  const { userId } = req.user;
+  const userId  = req.user.id;
   const { JobId } = req.body;
 
   try {
@@ -91,7 +91,7 @@ const CheckGraduateAppliedToJob = async (req, res) => {
 };
 const DeleteEmploymentInfo = async (req, res) => {
   const { employmentInfoId } = req.params;
-  const { userId } = req.user;
+  const  userId  = req.user.id;
   try {
     const employmentInfo = await EmploymentInfo.findByPk(employmentInfoId);
     if (!employmentInfo) {

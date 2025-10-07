@@ -43,9 +43,10 @@ const getUserById = async (req, res) => {
 
 // إضافة مستخدم جديد
 const AddUser = async (req, res) => {
+  const createdBy = req.user.id;
   const { firstName, lastName, nationalId, phoneNumber, password, roleId } = req.body;
   try {
-    const newUser = await User.create({ firstName, lastName, nationalId, phoneNumber, password, roleId });
+    const newUser = await User.create({ firstName, lastName, nationalId, phoneNumber, password, roleId },{createdBy :createdBy});
 
     logAction({
       level: "info",
@@ -85,7 +86,7 @@ const AddUser = async (req, res) => {
 
 // تحديث مستخدم
 const UpdateUser = async (req, res) => {
-  const { userId } = req.params;
+  const updatedBy = req.user.id;
   const { firstName, lastName, nationalId, phoneNumber, password, roleId } = req.body;
 
   try {
@@ -101,7 +102,7 @@ const UpdateUser = async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
-    await user.update({ firstName, lastName, nationalId, phoneNumber, password, roleId });
+    await user.update({ firstName, lastName, nationalId, phoneNumber, password, roleId },{updatedBy:updatedBy});
 
     logAction({
       level: "info",
@@ -133,7 +134,7 @@ const UpdateUser = async (req, res) => {
 
 // حذف مستخدم
 const DeleteUser = async (req, res) => {
-  const { userId } = req.params;
+  const deletedBy = req.user.id;
   try {
     const user = await User.findByPk(userId);
     if (!user) {
@@ -147,7 +148,7 @@ const DeleteUser = async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
-    await user.destroy();
+    await user.destroy({deletedBy : deletedBy});
 
     logAction({
       level: "info",
