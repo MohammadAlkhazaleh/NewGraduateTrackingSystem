@@ -89,8 +89,8 @@ User.prototype.checkPassword = async function(password) {
   return await bcrypt.compare(password, this.password);
 };
 Graduate.belongsTo(User, { foreignKey: "userId", onDelete: "CASCADE" });
+User.hasOne(Graduate, { foreignKey: "userId" });
+User.hasOne(Admin, { foreignKey: "userId" });
 Admin.belongsTo(User, { foreignKey: "userId", onDelete: "CASCADE" });
 
-// المستخدم يمكن أن يكون له Graduate واحد فقط (أو أكثر حسب الحالة)
-User.hasOne(Graduate, { foreignKey: "userId" });
 export default User;

@@ -53,7 +53,6 @@ async function trimStringFields(admin) {
   }
 
 
-User.hasOne(Admin, { foreignKey: "userId" });
-Admin.belongsTo(User, { foreignKey: "userId" });
+
 
 export default Admin;
