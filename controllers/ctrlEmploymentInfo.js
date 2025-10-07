@@ -46,6 +46,7 @@ const AddEmploymentInfo = async (req, res) => {
       },
       {
     transaction: t,
+    userId,
     hooksMessage: `EmploymentInfo added by user ${userId}`, 
     ip: req.ip,                                               // ← يمكن تمرير أي بيانات إضافية
       }
@@ -88,5 +89,27 @@ const CheckGraduateAppliedToJob = async (req, res) => {
     return res.status(500).json({ error: err.message });
   }
 };
+const DeleteEmploymentInfo = async (req, res) => {
+  const { employmentInfoId } = req.params;
+  const { userId } = req.user;
+  try {
+    const employmentInfo = await EmploymentInfo.findByPk(employmentInfoId);
+    if (!employmentInfo) {
+      logAction({ level: "warn", action: "DeleteEmploymentInfo", status: "fail", message: "EmploymentInfo not found", userId, ip: req.ip });
+      return res.status(404).json({ message: "EmploymentInfo not found." });
+    }   
+    await employmentInfo.destroy({
+      deletedBy: userId,
+      hooksMessage: `EmploymentInfo deleted by user ${userId}`, 
+      ip: req.ip,                                               // ← يمكن تمرير أي بيانات إضافية    
+    });
+    logAction({ level: "info", action: "DeleteEmploymentInfo", status: "success", message: "EmploymentInfo deleted", userId, ip: req.ip });
+    return res.status(200).json({ message: "EmploymentInfo deleted successfully." });
+  }
+  catch (err) {
+    logAction({ level: "error", action: "DeleteEmploymentInfo", status: "fail", message: err.message, userId, ip: req.ip });
+    return res.status(500).json({ error: err.message });
+  }
+};
 
-export default { AddEmploymentInfo, CheckGraduateAppliedToJob };
+export default { AddEmploymentInfo, CheckGraduateAppliedToJob,DeleteEmploymentInfo };

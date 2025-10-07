@@ -127,8 +127,8 @@ const getJobById = async (jobId) => {
 // تحديث وظيفة
 const UpdateJob = async (req, res) => {
   const { jobId } = req.params;
-  const { title, description, location, salary, employer, priority, requirements, jobType, userId, postDate } = req.body;
-
+  const { title, description, location, salary, employer, priority, requirements, jobType, postDate } = req.body;
+  const updatedBy= req.user.userId;
   try {
     const job = await Job.findByPk(jobId);
     if (!job) {
@@ -141,13 +141,13 @@ const UpdateJob = async (req, res) => {
       });
       return res.status(404).json({ message: "No job with this Id." });
     }
-await job.update({ title, description, location, salary, employer, priority, requirements, jobType, createdBy: userId, postDate });
+await job.update({ title, description, location, salary, employer, priority, requirements, jobType, createdBy: userId, postDate },{updatedBy :updatedBy});
  
     logAction({
       level: "info",
       action: "updateJob",
       entityId: job.id,
-      userId,
+      updatedBy :updatedBy,
       status: "success",
       message: "Job updated successfully"
     });
@@ -168,6 +168,7 @@ await job.update({ title, description, location, salary, employer, priority, req
 // حذف وظيفة
 const DeleteJob = async (req, res) => {
   const { jobId } = req.params;
+  const deletedBy = req.user.userId;
   try {
     const job = await Job.findByPk(jobId);
     if (!job) {
@@ -181,7 +182,8 @@ const DeleteJob = async (req, res) => {
       return res.status(404).json({ message: "Job not found" });
     }
 
-    await job.destroy();
+ 
+    await job.destroy({deletedBy : deletedBy});
 
     logAction({
       level: "info",
@@ -209,6 +211,7 @@ const workForNotExistJob = async (req, res) => {
   try {
     const { userId } = req.user;
     const userGraduate = await Graduate.findOne({ where: { userId } });
+
     if (!userGraduate) {
       logAction({
         level: "warn",
