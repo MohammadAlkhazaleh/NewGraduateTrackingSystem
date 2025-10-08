@@ -58,7 +58,7 @@ app.use("/jobs",jobRoutes);
 app.use("/counts",countRoutes);
 
 app.use("/admin",adminRoutes);
-
+//hazem
 app.use("/ask",askAI);
 
 
