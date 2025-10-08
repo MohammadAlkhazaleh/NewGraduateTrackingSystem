@@ -179,52 +179,52 @@ export const validateJobBody_ByUser = (req, res, next) => {
 };
 
 // ================== Job By Graduate ==================
-const jobSchema = Joi.object({
-  title: Joi.string().trim().required(),
-  description: Joi.string().allow("").optional(),
-  location: Joi.string().allow("").optional(),
-  salary: Joi.number().optional(),
-  employer: Joi.string().trim().required(),
-  priority: Joi.string().allow("").optional(),
-  requirements: Joi.string().allow("").optional(),
-  jobType: Joi.string().trim().valid(
-    "دوام كامل 40ساعة اسبوعيا",
-    "دوام جزئي 20 ساعه اسبوعيا",
-    "دوام مرن",
-    "عمل عن بعد"
-  ).optional(),
-  postDate: Joi.date().optional(),
-});
+// const jobSchema = Joi.object({
+//   title: Joi.string().trim().required(),
+//   description: Joi.string().allow("").optional(),
+//   location: Joi.string().allow("").optional(),
+//   salary: Joi.number().optional(),
+//   employer: Joi.string().trim().required(),
+//   priority: Joi.string().allow("").optional(),
+//   requirements: Joi.string().allow("").optional(),
+//   jobType: Joi.string().trim().valid(
+//     "دوام كامل 40ساعة اسبوعيا",
+//     "دوام جزئي 20 ساعه اسبوعيا",
+//     "دوام مرن",
+//     "عمل عن بعد"
+//   ).optional(),
+//   postDate: Joi.date().optional(),
+// });
 
-export const validateJobBody_ByGraduate = (req, res, next) => {
-  const { error } = jobSchema.validate(req.body, { abortEarly: false });
-  if (error) {
-    const errors = error.details.map((d) => d.message);
-    logAction({
-      level: "warn",
-      action: "validateJobBody_ByGraduate",
-      status: "fail",
-      message: "Validation failed",
-      meta: { errors },
-      ip: req.ip,
-      userAgent: req.headers["user-agent"],
-      userId: req.user?.id,
-    });
-    return res.status(400).json({ errors });
-  }
+// export const validateJobBody_ByGraduate = (req, res, next) => {
+//   const { error } = jobSchema.validate(req.body, { abortEarly: false });
+//   if (error) {
+//     const errors = error.details.map((d) => d.message);
+//     logAction({
+//       level: "warn",
+//       action: "validateJobBody_ByGraduate",
+//       status: "fail",
+//       message: "Validation failed",
+//       meta: { errors },
+//       ip: req.ip,
+//       userAgent: req.headers["user-agent"],
+//       userId: req.user?.id,
+//     });
+//     return res.status(400).json({ errors });
+//   }
 
-  logAction({
-    level: "info",
-    action: "validateJobBody_ByGraduate",
-    status: "success",
-    message: "Validation passed",
-    ip: req.ip,
-    userAgent: req.headers["user-agent"],
-    userId: req.user?.id,
-  });
+//   logAction({
+//     level: "info",
+//     action: "validateJobBody_ByGraduate",
+//     status: "success",
+//     message: "Validation passed",
+//     ip: req.ip,
+//     userAgent: req.headers["user-agent"],
+//     userId: req.user?.id,
+//   });
 
-  next();
-};
+//   next();
+// };
 
 // ================== Employment Info ==================
 const employmentInfoSchema = Joi.object({
@@ -303,39 +303,60 @@ export const validateEmploymentInfo_workForExistJob = (req, res, next) => {
 };
 
 // ================== Employment Info Work Not Existing Job ==================
-const employmentInfoNotExistJobSchema = Joi.object({
+// const employmentInfoNotExistJobSchema = Joi.object({
+//   StartDate: Joi.date().required(),
+//   OrderProgressStatus: Joi.number().valid(2).required(),
+//   EndDate: Joi.date().optional().allow(null),
+// });
+
+// export const validateEmploymentInfo_workForNotExistJob = (req, res, next) => {
+//   const { error } = employmentInfoNotExistJobSchema.validate(req.body, { abortEarly: false });
+//   if (error) {
+//     const errors = error.details.map((d) => d.message);
+//     logAction({
+//       level: "warn",
+//       action: "validateEmploymentInfo_workForNotExistJob",
+//       status: "fail",
+//       message: "Validation failed",
+//       meta: { errors },
+//       ip: req.ip,
+//       userAgent: req.headers["user-agent"],
+//       userId: req.user?.id,
+//     });
+//     return res.status(400).json({ errors });
+//   }
+
+//   logAction({
+//     level: "info",
+//     action: "validateEmploymentInfo_workForNotExistJob",
+//     status: "success",
+//     message: "Validation passed",
+//     ip: req.ip,
+//     userAgent: req.headers["user-agent"],
+//     userId: req.user?.id,
+//   });
+
+//   next();
+// };
+const combinedAddJob_EmpInfo_ForNotExistJobSchema = Joi.object({
+  title: Joi.string().trim().required(),
+  requirements: Joi.string().allow("").optional(),
+  salary: Joi.number().optional(),
+  employer: Joi.string().trim().required(),
+  jobType: Joi.string().trim().valid(
+    "دوام كامل 40ساعة اسبوعيا",
+    "دوام جزئي 20 ساعه اسبوعيا",
+    "دوام مرن",
+    "عمل عن بعد"
+  ).optional(),
   StartDate: Joi.date().required(),
   OrderProgressStatus: Joi.number().valid(2).required(),
   EndDate: Joi.date().optional().allow(null),
+  comanyUrl: Joi.string().uri().optional().allow(""),
 });
-
-export const validateEmploymentInfo_workForNotExistJob = (req, res, next) => {
-  const { error } = employmentInfoNotExistJobSchema.validate(req.body, { abortEarly: false });
-  if (error) {
-    const errors = error.details.map((d) => d.message);
-    logAction({
-      level: "warn",
-      action: "validateEmploymentInfo_workForNotExistJob",
-      status: "fail",
-      message: "Validation failed",
-      meta: { errors },
-      ip: req.ip,
-      userAgent: req.headers["user-agent"],
-      userId: req.user?.id,
-    });
-    return res.status(400).json({ errors });
-  }
-
-  logAction({
-    level: "info",
-    action: "validateEmploymentInfo_workForNotExistJob",
-    status: "success",
-    message: "Validation passed",
-    ip: req.ip,
-    userAgent: req.headers["user-agent"],
-    userId: req.user?.id,
-  });
-
+export const validateCombinedAddJob_EmpInfo_ForNotExistJobSchemaData = (req, res, next) => {
+  const { error } = combinedAddJob_EmpInfo_ForNotExistJobSchema.validate(req.body, { abortEarly: false });
+  if (error) return res.status(400).json({ errors: error.details.map(d => d.message) });
   next();
 };
 
@@ -380,10 +401,11 @@ export const validateLogin = (req, res, next) => {
 export default {
   validateUserBody,
   validateGraduateBody,
-  validateJobBody_ByGraduate,
+  //validateJobBody_ByGraduate,
   validateJobBody_ByUser,
   validateEmploymentInfo_apply,
   validateEmploymentInfo_workForExistJob,
-  validateEmploymentInfo_workForNotExistJob,
+  //validateEmploymentInfo_workForNotExistJob,
+  validateCombinedAddJob_EmpInfo_ForNotExistJobSchemaData,
   validateLogin,
 };

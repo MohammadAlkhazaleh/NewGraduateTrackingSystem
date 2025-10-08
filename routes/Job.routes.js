@@ -40,8 +40,9 @@ router.post(
   "/workForNotExistJob",
   authenticateToken,
   authorizeRoles(1, 2),
-  validateBody.validateJobBody_ByGraduate,
-  validateBody.validateEmploymentInfo_workForNotExistJob,
+  validateBody.validateCombinedAddJob_EmpInfo_ForNotExistJobSchemaData,
+  // validateBody.validateJobBody_ByGraduate,
+  // validateBody.validateEmploymentInfo_workForNotExistJob,
   ctrlJobs.workForNotExistJob
 );
 

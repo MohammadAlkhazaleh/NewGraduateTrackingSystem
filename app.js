@@ -72,7 +72,7 @@ app.get("/profile", authenticateToken, (req, res) => {
     await sequelize.authenticate(); 
     console.log("✅ Database connected...");
 
-    await sequelize.sync({ alter : false }); 
+    await sequelize.sync({ alter : true }); 
     console.log("✅ All models synchronized");
 
     app.listen(port, () => {

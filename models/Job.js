@@ -58,7 +58,7 @@ const Job = Sequlize.define("Job", {
     },
     companyURL: {
     type: DataTypes.STRING,
-    allowNull: false
+    allowNull: true
     },
     status: {
     type: DataTypes.STRING,
@@ -66,10 +66,16 @@ const Job = Sequlize.define("Job", {
     validate: {
     isIn: [["مفتوحة", "مغلقة"]]
   },
-  createdBy:{
-    type: DataTypes.INTEGER,
-    allowNull: false,
-    },//Admin Id that post the job, GradauteId who fills the job and company data that he works for..
+  createdBy: {
+  type: DataTypes.INTEGER,
+  allowNull: true, // ✅ مهم جداً لـ SET NULL
+  references: {
+    model: "Users",
+    key: "userId"
+  },
+  onDelete: "SET NULL",
+  onUpdate: "CASCADE"
+},//Admin Id that post the job, GradauteId who fills the job and company data that he works for..
     
     updatedBy:{
     type: DataTypes.INTEGER,

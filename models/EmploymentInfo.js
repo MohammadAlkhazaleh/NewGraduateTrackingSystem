@@ -23,7 +23,6 @@ const EmploymentInfo = sequelize.define("EmploymentInfo", {
   OrderProgressStatus: {
     type: DataTypes.STRING,
     allowNull: false,
-    defaultValue: "تم التقدم",
     validate: {
     isIn: [["تم التقدم", "تم القبول", "تم إنهاء العمل"]]
   }
