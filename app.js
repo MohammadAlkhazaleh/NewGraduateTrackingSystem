@@ -13,7 +13,7 @@ import graduateRoutes from "./routes/Graduate.routes.js";
 import jobRoutes from "./routes/Job.routes.js";
 import countRoutes from "./routes/Counts.routes.js";
 import { loginLimiter } from "./middleware/attacks.js";
-
+import askAI from "./routes/AI.routes.js";
 
 const app = express();
 const port = 3000;
@@ -58,6 +58,9 @@ app.use("/jobs",jobRoutes);
 app.use("/counts",countRoutes);
 
 app.use("/admin",adminRoutes);
+
+app.use("/ask",askAI);
+
 
 app.get("/profile", authenticateToken, (req, res) => {
   
