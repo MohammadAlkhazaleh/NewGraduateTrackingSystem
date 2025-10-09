@@ -39,7 +39,7 @@ router.delete(
 router.patch(
   "/:GraduateId",
   authenticateToken,
-  authorizeRoles(1),
+  authorizeRoles(1,2),
   validateBody_Patch.validateGraduatePatch,
   ctrlGraduates.UpdateGraduate
 );

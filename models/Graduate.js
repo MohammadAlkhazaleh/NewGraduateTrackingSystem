@@ -80,5 +80,25 @@ const Graduate = sequelize.define("Graduate", {
     { fields: ["region"] }
   ]
 });
-
+async function trimStringFields(graduate) {
+  if (graduate.batchNumber) {
+    graduate.batchNumber = graduate.batchNumber.trim();
+  }
+  if (graduate.institute) {
+    graduate.institute = graduate.institute.trim();
+  } 
+  if (graduate.major) {
+    graduate.major = graduate.major.trim();
+  }
+  if (graduate.region) {
+    graduate.region = graduate.region.trim();
+  }
+  if (graduate.status) {
+    graduate.status = graduate.status.trim();
+  }
+  if (graduate.socialSecurityNumber) {
+    graduate.socialSecurityNumber = graduate.socialSecurityNumber.trim();
+  }
+  
+}
 export default Graduate;

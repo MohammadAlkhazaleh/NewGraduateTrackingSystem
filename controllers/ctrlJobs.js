@@ -146,7 +146,7 @@ const UpdateJob = async (req, res) => {
       });
       return res.status(404).json({ message: "No job with this Id." });
     }
-await job.update({ title, description, location, salary, employer, priority, requirements, jobType, createdBy: userId, postDate },{updatedBy :updatedBy});
+await job.update({ title, description, location, salary, employer, priority, requirements, jobType, createdBy: updatedBy, postDate },{updatedBy :updatedBy});
  
     logAction({
       level: "info",

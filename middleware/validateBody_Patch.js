@@ -89,7 +89,7 @@ const GraduatePatchSchema = Joi.object({
   region: Joi.string().trim().min(1).optional().messages({
     'string.empty': 'region cannot be empty.'
   }),
-  Status: Joi.string().trim().valid("موظف", "عمل حر", "يبحث عن عمل").optional().messages({
+  status: Joi.string().trim().valid("موظف", "عمل حر", "يبحث عن عمل").optional().messages({
     'any.only': 'Valid status is required (موظف | عمل حر | يبحث عن عمل).',
   }),
   graduationDate: Joi.string()
@@ -98,7 +98,7 @@ const GraduatePatchSchema = Joi.object({
     .messages({
       'string.pattern.base': 'Valid graduation date is required (formats: DD-MM-YYYY, DD/MM/YYYY, YYYY-MM-DD, YYYY/MM/DD).',
     }),
-  SocialSecurityNumber: Joi.string().trim().min(1).optional().messages({
+  socialSecurityNumber: Joi.string().trim().min(1).optional().messages({
     'string.empty': 'Valid social security number is required.'
   })
 });

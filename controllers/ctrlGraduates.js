@@ -45,7 +45,7 @@ const getGraduates = async (req, res) => {
 };
 
 const AddGraduate = async (req, res) => {
-  const currentUserId  = req.user.userId;
+  const currentUserId  = req.user.id;
   const { userId, batchNumber, institute, major, age, region, graduationDate, Status, SocialSecurityNumber } = req.body;
 
   try {
@@ -76,9 +76,9 @@ const AddGraduate = async (req, res) => {
 };
 
 const UpdateGraduate = async (req, res) => {
-  const updatedBy = req.user.userId;
+  const updatedBy = req.user.id;
   const { GraduateId } = req.params;
-  const { batchNumber, institute, major, age, region, graduationDate, Status, SocialSecurityNumber } = req.body;
+  const { batchNumber, institute, major, age, region, graduationDate, status, socialSecurityNumber } = req.body;
 
   try {
     const graduate = await Graduate.findByPk(GraduateId);
@@ -94,8 +94,8 @@ const UpdateGraduate = async (req, res) => {
       age,
       region,
       graduationDate,
-      Status,
-      SocialSecurityNumber,
+      status,
+      socialSecurityNumber,
     }, {  updatedBy: updatedBy });
 
     logAction({ level: "info", action: "UpdateGraduate", status: "success", message: "Graduate updated", updatedBy, ip: req.ip });
@@ -108,7 +108,7 @@ const UpdateGraduate = async (req, res) => {
 };
 
 const DeleteGraduate = async (req, res) => {
-  const  deletedBy = req.user.userId; 
+  const  deletedBy = req.user.id; 
   const { GraduateId } = req.params;
 
   try {
