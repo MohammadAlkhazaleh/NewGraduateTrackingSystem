@@ -92,14 +92,14 @@ const Job = Sequlize.define("Job", {
   hooks :{
   beforeCreate: (job,options) => {
       trimStringFields(job);
-      job.createdBy =options.userId;
+      job.createdBy =options.createdBy;
    },
   beforeUpdate: (job,options) => {
       trimStringFields(job);
-      job.updatedBy =options.userId;
+      job.updatedBy =options.updatedBy;
    },
    beforeDestroy: (job,options) => {
-      job.deletedBy = options.userId;
+      job.deletedBy = options.deletedBy;
    }},
   indexes: [
     { fields: ["employer"] },
