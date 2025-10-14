@@ -13,20 +13,28 @@ router.get(
   ctrlGraduates.getGraduates
 );
 
+// router.post(
+//   "/",
+//   authenticateToken,
+//   authorizeRoles(1),
+//   validateBody.validateGraduateBody,
+//   ctrlGraduates.AddGraduate
+// );
 router.post(
   "/",
   authenticateToken,
   authorizeRoles(1),
-  validateBody.validateGraduateBody,
-  ctrlGraduates.AddGraduate
+  // validateBody.validateGraduateBody,
+  validateBody.validateUserAndGraduateBody,
+  ctrlGraduates.createGraduateAndUser
 );
-
 router.put(
   "/:nationalId",
   authenticateToken,
   authorizeRoles(1),
-  validateBody.validateGraduateBody,
-  ctrlGraduates.UpdateGraduate
+  // validateBody.validateGraduateBody,
+  validateBody.validateUserAndGraduateBody,
+  ctrlGraduates.updateGraduateAndUser
 );
 
 router.delete(

@@ -58,7 +58,9 @@ const createJobLogic = async (data, userId, transaction = null) => {
     priority,
     requirements,
     jobType,
-    postDate
+    postDate,
+    applicationDeadLine,
+    status
   } = data;
 
   const newJob = await Job.create(
@@ -72,9 +74,10 @@ const createJobLogic = async (data, userId, transaction = null) => {
       requirements,
       jobType,
       postDate,
-      createdBy: userId
-    },
-    { transaction }
+      applicationDeadLine,
+    status
+       },
+    { transaction ,createdBy: userId }
   );
 
   return newJob;

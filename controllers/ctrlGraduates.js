@@ -44,68 +44,66 @@ const getGraduates = async (req, res) => {
   }
 };
 
-const AddGraduate = async (req, res) => {
-  const currentUserId  = req.user.id;
-  const { userId, batchNumber, institute, major, birthDate, region, graduationDate, status, socialSecurityNumber } = req.body;
+// const AddGraduate = async (req, res) => {
+//   const currentUserId  = req.user.id;
+//   const { userId, batchNumber, institute, major, birthDate, region, graduationDate, status, socialSecurityNumber } = req.body;
 
-  try {
-    const newGraduate = await Graduate.create({
-      userId,
-      batchNumber,
-      institute,
-      major,
-      birthDate,
-      region,
-      graduationDate,
-      status,
-      socialSecurityNumber,
-      createdBy: currentUserId,
-      updatedBy: null,
-      deletedBy: null
+//   try {
+//     const newGraduate = await Graduate.create({
+//       userId,
+//       batchNumber,
+//       institute,
+//       major,
+//       birthDate,
+//       region,
+//       graduationDate,
+//       status,
+//       socialSecurityNumber,
+     
+//     }, { createdBy: currentUserId } 
+//     );
 
-    }, { createdBy: currentUserId } 
-    );
+//     logAction({ level: "info", action: "AddGraduate", status: "success", message: `Graduate created`, userId: currentUserId, ip: req.ip });
 
-    logAction({ level: "info", action: "AddGraduate", status: "success", message: `Graduate created`, userId: currentUserId, ip: req.ip });
+//     res.status(201).json({ newGraduate });
+//   } catch (err) {
+//     logAction({ level: "error", action: "AddGraduate", status: "fail", message: err.message, userId: currentUserId, ip: req.ip });
+//     res.status(500).json({ error: err.message });
+//   }
+// };
 
-    res.status(201).json({ newGraduate });
-  } catch (err) {
-    logAction({ level: "error", action: "AddGraduate", status: "fail", message: err.message, userId: currentUserId, ip: req.ip });
-    res.status(500).json({ error: err.message });
-  }
-};
+// const UpdateGraduate = async (req, res) => {
+//   const updatedBy = req.user.id;
+//   const { nationalId } = req.params;
+//   const { batchNumber, institute, major, age, region, graduationDate, status, socialSecurityNumber } = req.body;
 
-const UpdateGraduate = async (req, res) => {
-  const updatedBy = req.user.id;
-  const { nationalId } = req.params;
-  const { batchNumber, institute, major, age, region, graduationDate, status, socialSecurityNumber } = req.body;
+//   try {
+//     const graduate = await Graduate.findOne({where : {nationalId:nationalId}});
+//     if (!graduate) {
+//       logAction({ level: "warn", action: "UpdateGraduate", status: "fail", message: "Graduate not found", updatedBy, ip: req.ip });
+//       return res.status(404).json({ error: "Graduate not found" });
+//     }
 
-  try {
-    const graduate = await Graduate.findOne({where : {nationalId:nationalId}});
-    if (!graduate) {
-      logAction({ level: "warn", action: "UpdateGraduate", status: "fail", message: "Graduate not found", updatedBy, ip: req.ip });
-      return res.status(404).json({ error: "Graduate not found" });
-    }
+//     await graduate.update({
+//       batchNumber,
+//       institute,
+//       major,
+//       age,
+//       region,
+//       graduationDate,
+//       status,
+//       socialSecurityNumber,
+//     }, {  updatedBy: updatedBy });
 
-    await graduate.update({
-      batchNumber,
-      institute,
-      major,
-      age,
-      region,
-      graduationDate,
-      status,
-      socialSecurityNumber,
-    }, {  updatedBy: updatedBy });
+//     logAction({ level: "info", action: "UpdateGraduate", status: "success", message: "Graduate updated", updatedBy, ip: req.ip });
 
-    logAction({ level: "info", action: "UpdateGraduate", status: "success", message: "Graduate updated", updatedBy, ip: req.ip });
+//     res.status(200).json({ graduate });
+//   } catch (err) {
+//     logAction({ level: "error", action: "UpdateGraduate", status: "fail", message: err.message, updatedBy, ip: req.ip });
+//     res.status(500).json({ error: err.message });
+//   }
+// };
 
-    res.status(200).json({ graduate });
-  } catch (err) {
-    logAction({ level: "error", action: "UpdateGraduate", status: "fail", message: err.message, updatedBy, ip: req.ip });
-    res.status(500).json({ error: err.message });
-  }
-};
 
 const DeleteGraduate = async (req, res) => {
   const  deletedBy = req.user.id; 
@@ -155,10 +153,220 @@ const getGraduateByNationalId = async (req, res) => {
     return res.status(500).json({ error: err.message });
   } 
 };
+
+
+export const createGraduateAndUser = async (req, res) => {
+  const t = await sequelize.transaction();
+  const createdBy = req.user.id;
+
+  const {
+    firstName,
+    lastName,
+    nationalId,
+    phoneNumber,
+    password,
+    roleId,
+    batchNumber,
+    institute,
+    major,
+    birthDate,
+    region,
+    graduationDate,
+    status,
+    socialSecurityNumber,
+  } = req.body;
+
+  try {
+    // تحقق إن كان المستخدم موجود مسبقًا
+    const existingUser = await User.findOne({ where: { nationalId }, transaction: t });
+    if (existingUser) {
+      await t.rollback();
+      logAction({
+        level: "warn",
+        action: "createGraduate",
+        status: "fail",
+        message: "User already exists",
+        createdBy,
+        ip: req.ip,
+      });
+      return res.status(400).json({ error: "User already exists" });
+    }
+
+    // أولاً: أنشئ الـUser
+    const user = await User.create(
+      { firstName, lastName, nationalId, phoneNumber, roleId, password },
+      { transaction: t , createdBy }
+    );
+
+    // ثانياً: أنشئ الـGraduate واربطة بالـUser
+    const graduate = await Graduate.create(
+      {
+        batchNumber,
+        userId: user.id,
+        institute,
+        major,
+        birthDate,
+        region,
+        graduationDate,
+        status,
+        socialSecurityNumber,
+      },
+      { transaction: t, createdBy }
+    );
+
+    // نفّذ العملية كلها معًا
+    await t.commit();
+
+    logAction({
+      level: "info",
+      action: "createGraduate",
+      status: "success",
+      message: "Graduate and User created successfully",
+      createdBy,
+      ip: req.ip,
+    });
+
+    res.status(201).json({
+      message: "Graduate and User created successfully",
+      user,
+      graduate,
+    });
+  } catch (error) {
+    await t.rollback();
+    logAction({
+      level: "error",
+      action: "createGraduate",
+      status: "fail",
+      message: error.message,
+      createdBy,
+      ip: req.ip,
+    });
+    res.status(500).json({ error: error.message });
+  }
+};
+
+
+export const updateGraduateAndUser = async (req, res) => {
+  const t = await sequelize.transaction();
+  const updatedBy = req.user.id;
+  const { nationalId } = req.params;
+
+  const {
+    firstName,
+    lastName,
+    phoneNumber,
+    password,
+    roleId,
+    batchNumber,
+    institute,
+    major,
+    birthDate,
+    region,
+    graduationDate,
+    status,
+    socialSecurityNumber,
+  } = req.body;
+
+  try {
+    // ابحث عن الـUser أولًا بناءً على الـnationalId
+    const user = await User.findOne({ where: { nationalId }, transaction: t });
+
+    if (!user) {
+      await t.rollback();
+      logAction({
+        level: "warn",
+        action: "UpdateGraduateAndUser",
+        status: "fail",
+        message: "User not found",
+        updatedBy,
+        ip: req.ip,
+      });
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    // ابحث عن الـGraduate المرتبط بهذا المستخدم
+    const graduate = await Graduate.findOne({
+      where: { userId: user.id },
+      transaction: t,
+    });
+
+    if (!graduate) {
+      await t.rollback();
+      logAction({
+        level: "warn",
+        action: "UpdateGraduateAndUser",
+        status: "fail",
+        message: "Graduate not found",
+        updatedBy,
+        ip: req.ip,
+      });
+      return res.status(404).json({ error: "Graduate not found" });
+    }
+
+    // حدّث بيانات الـUser
+    await user.update(
+      {
+        firstName,
+        lastName,
+        phoneNumber,
+        password,
+        roleId,
+      },
+      { transaction: t, updatedBy }
+    );
+
+    // حدّث بيانات الـGraduate
+    await graduate.update(
+      {
+        batchNumber,
+        institute,
+        major,
+        birthDate,
+        region,
+        graduationDate,
+        status,
+        socialSecurityNumber,
+      },
+      { transaction: t, updatedBy }
+    );
+
+    // نفّذ التحديثات معًا
+    await t.commit();
+
+    logAction({
+      level: "info",
+      action: "UpdateGraduateAndUser",
+      status: "success",
+      message: "Graduate and User updated successfully",
+      updatedBy,
+      ip: req.ip,
+    });
+
+    res.status(200).json({
+      message: "Graduate and User updated successfully",
+      user,
+      graduate,
+    });
+  } catch (error) {
+    await t.rollback();
+    logAction({
+      level: "error",
+      action: "UpdateGraduateAndUser",
+      status: "fail",
+      message: error.message,
+      updatedBy,
+      ip: req.ip,
+    });
+    res.status(500).json({ error: error.message });
+  }
+};
+
 export default {
   getGraduates,
-  AddGraduate,
-  UpdateGraduate,
+  // AddGraduate,
+  updateGraduateAndUser,
   DeleteGraduate,
-  getGraduateByNationalId
+  getGraduateByNationalId,
+  createGraduateAndUser
+
 };

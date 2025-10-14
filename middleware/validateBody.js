@@ -2,7 +2,145 @@ import Joi from "joi";
 import { logAction } from "../utils/logger.js";
 
 // ================== User ==================
-const userSchema = Joi.object({
+// const userSchema = Joi.object({
+//   firstName: Joi.string().trim().min(1).required().messages({
+//     "string.empty": "First name is required.",
+//     "any.required": "First name is required.",
+//   }),
+//   lastName: Joi.string().trim().min(1).required().messages({
+//     "string.empty": "Last name is required.",
+//     "any.required": "Last name is required.",
+//   }),
+//   nationalId: Joi.string().pattern(/^[0-9]{10}$/).required().messages({
+//     "string.empty": "Valid national ID is required (10 digits).",
+//     "string.pattern.base": "Valid national ID is required (10 digits).",
+//     "any.required": "National ID is required.",
+//   }),
+//   phoneNumber: Joi.string().pattern(/^(077|078|079)[0-9]{7}$/).required().messages({
+//     "string.empty": "Valid phone number is required (at least 10 digits).",
+//     "string.pattern.base": "Valid phone number is required (at least 10 digits).",
+//     "any.required": "Phone number is required.",
+//   }),
+//   password: Joi.string().min(6).required().messages({
+//     "string.min": "Password must be at least 6 characters long.",
+//     "any.required": "Password is required.",
+//   }),
+//   roleId: Joi.number().valid(1, 2).required().messages({
+//     "any.only": "Role ID must be one of the following values: 1 (Admin), 2 (Graduate).",
+//     "any.required": "Role ID is required.",
+//   }),
+// });
+
+// export const validateUserBody = (req, res, next) => {
+//   const { error } = userSchema.validate(req.body, { abortEarly: false });
+
+//   if (error) {
+//     const errors = error.details.map((d) => d.message);
+//     logAction({
+//       level: "warn",
+//       action: "validateUserBody",
+//       status: "fail",
+//       message: "Validation failed",
+//       meta: { errors },
+//       ip: req.ip,
+//       userAgent: req.headers["user-agent"],
+//       userId: req.user?.id,
+//     });
+//     return res.status(400).json({ errors });
+//   }
+
+//   logAction({
+//     level: "info",
+//     action: "validateUserBody",
+//     status: "success",
+//     message: "Validation passed",
+//     ip: req.ip,
+//     userAgent: req.headers["user-agent"],
+//     userId: req.user?.id,
+//   });
+
+//   next();
+// };
+
+// // ================== Graduate ==================
+// const graduateSchema = Joi.object({
+//   batchNumber: Joi.string().trim().required().messages({
+//     "string.empty": "Batch number is required.",
+//     "any.required": "Batch number is required.",
+//   }),
+//   userId: Joi.number().integer().required().messages({
+//   "number.base": "User ID must be a number.",
+//   "any.required": "User ID is required.",
+// }),
+//   institute: Joi.string().trim().required().messages({
+//     "string.empty": "Institute is required.",
+//     "any.required": "Institute is required.",
+//   }),
+//   major: Joi.string().trim().required().messages({
+//     "string.empty": "Major is required.",
+//     "any.required": "Major is required.",
+//   }),
+//    birthDate: Joi.date()
+//     .less('now') 
+//     .required()
+//     .messages({
+//       "date.base": "Valid birth date is required.",
+//       "date.less": "Birth date cannot be in the future.",
+//       "any.required": "Birth date is required.",
+//     }),
+//   region: Joi.string().trim().required().messages({
+//     "string.empty": "Region is required.",
+//     "any.required": "Region is required.",
+//   }),
+//   graduationDate: Joi.date().less("now").min("1900-01-01").required().messages({
+//     "date.base": "Invalid graduation date format.",
+//     "date.less": "Graduation date cannot be in the future.",
+//     "date.min": "Graduation date is too old.",
+//     "any.required": "Graduation date is required.",
+//   }),
+//   status: Joi.string().trim().valid("يبحث عن عمل", "موظف", "عمل حر").required().messages({
+//     "any.only": "Status must be one of: يبحث عن عمل, موظف, عمل حر.",
+//     "string.empty": "Status is required.",
+//     "any.required": "Status is required.",
+//   }),
+//   socialSecurityNumber: Joi.string().optional(),
+// });
+
+// export const validateGraduateBody = (req, res, next) => {
+//   const { error } = graduateSchema.validate(req.body, { abortEarly: false });
+
+//   if (error) {
+//     const errors = error.details.map((d) => d.message);
+//     logAction({
+//       level: "warn",
+//       action: "validateGraduateBody",
+//       status: "fail",
+//       message: "Validation failed",
+//       meta: { errors },
+//       ip: req.ip,
+//       userAgent: req.headers["user-agent"],
+//       userId: req.user?.id,
+//     });
+//     return res.status(400).json({ errors });
+//   }
+
+//   logAction({
+//     level: "info",
+//     action: "validateGraduateBody",
+//     status: "success",
+//     message: "Validation passed",
+//     ip: req.ip,
+//     userAgent: req.headers["user-agent"],
+//     userId: req.user?.id,
+//   });
+
+//   next();
+// };
+
+
+// ================== User + Graduate Schema ==================
+const combinedSchema = Joi.object({
+  // ---------- User ----------
   firstName: Joi.string().trim().min(1).required().messages({
     "string.empty": "First name is required.",
     "any.required": "First name is required.",
@@ -29,49 +167,12 @@ const userSchema = Joi.object({
     "any.only": "Role ID must be one of the following values: 1 (Admin), 2 (Graduate).",
     "any.required": "Role ID is required.",
   }),
-});
 
-export const validateUserBody = (req, res, next) => {
-  const { error } = userSchema.validate(req.body, { abortEarly: false });
-
-  if (error) {
-    const errors = error.details.map((d) => d.message);
-    logAction({
-      level: "warn",
-      action: "validateUserBody",
-      status: "fail",
-      message: "Validation failed",
-      meta: { errors },
-      ip: req.ip,
-      userAgent: req.headers["user-agent"],
-      userId: req.user?.id,
-    });
-    return res.status(400).json({ errors });
-  }
-
-  logAction({
-    level: "info",
-    action: "validateUserBody",
-    status: "success",
-    message: "Validation passed",
-    ip: req.ip,
-    userAgent: req.headers["user-agent"],
-    userId: req.user?.id,
-  });
-
-  next();
-};
-
-// ================== Graduate ==================
-const graduateSchema = Joi.object({
+  // ---------- Graduate ----------
   batchNumber: Joi.string().trim().required().messages({
     "string.empty": "Batch number is required.",
     "any.required": "Batch number is required.",
   }),
-  userId: Joi.number().integer().required().messages({
-  "number.base": "User ID must be a number.",
-  "any.required": "User ID is required.",
-}),
   institute: Joi.string().trim().required().messages({
     "string.empty": "Institute is required.",
     "any.required": "Institute is required.",
@@ -80,8 +181,8 @@ const graduateSchema = Joi.object({
     "string.empty": "Major is required.",
     "any.required": "Major is required.",
   }),
-   birthDate: Joi.date()
-    .less('now') 
+  birthDate: Joi.date()
+    .less("now")
     .required()
     .messages({
       "date.base": "Valid birth date is required.",
@@ -106,14 +207,15 @@ const graduateSchema = Joi.object({
   socialSecurityNumber: Joi.string().optional(),
 });
 
-export const validateGraduateBody = (req, res, next) => {
-  const { error } = graduateSchema.validate(req.body, { abortEarly: false });
+export const validateUserAndGraduateBody = (req, res, next) => {
+  const { error } = combinedSchema.validate(req.body, { abortEarly: false });
 
   if (error) {
     const errors = error.details.map((d) => d.message);
+
     logAction({
       level: "warn",
-      action: "validateGraduateBody",
+      action: "validateUserAndGraduateBody",
       status: "fail",
       message: "Validation failed",
       meta: { errors },
@@ -121,12 +223,13 @@ export const validateGraduateBody = (req, res, next) => {
       userAgent: req.headers["user-agent"],
       userId: req.user?.id,
     });
+
     return res.status(400).json({ errors });
   }
 
   logAction({
     level: "info",
-    action: "validateGraduateBody",
+    action: "validateUserAndGraduateBody",
     status: "success",
     message: "Validation passed",
     ip: req.ip,
@@ -406,8 +509,8 @@ export const validateLogin = (req, res, next) => {
 };
 
 export default {
-  validateUserBody,
-  validateGraduateBody,
+  // validateUserBody,
+  // validateGraduateBody,
   //validateJobBody_ByGraduate,
   validateJobBody_ByUser,
   validateEmploymentInfo_apply,
@@ -415,4 +518,5 @@ export default {
   //validateEmploymentInfo_workForNotExistJob,
   validateCombinedAddJob_EmpInfo_ForNotExistJobSchemaData,
   validateLogin,
+  validateUserAndGraduateBody
 };
