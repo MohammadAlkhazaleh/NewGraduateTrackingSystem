@@ -68,6 +68,10 @@ const graduateSchema = Joi.object({
     "string.empty": "Batch number is required.",
     "any.required": "Batch number is required.",
   }),
+  userId: Joi.number().integer().required().messages({
+  "number.base": "User ID must be a number.",
+  "any.required": "User ID is required.",
+}),
   institute: Joi.string().trim().required().messages({
     "string.empty": "Institute is required.",
     "any.required": "Institute is required.",
@@ -76,11 +80,14 @@ const graduateSchema = Joi.object({
     "string.empty": "Major is required.",
     "any.required": "Major is required.",
   }),
-  age: Joi.number().integer().min(1).required().messages({
-    "number.base": "Valid age is required.",
-    "number.min": "Age must be greater than 0.",
-    "any.required": "Age is required.",
-  }),
+   birthDate: Joi.date()
+    .less('now') 
+    .required()
+    .messages({
+      "date.base": "Valid birth date is required.",
+      "date.less": "Birth date cannot be in the future.",
+      "any.required": "Birth date is required.",
+    }),
   region: Joi.string().trim().required().messages({
     "string.empty": "Region is required.",
     "any.required": "Region is required.",
@@ -91,12 +98,12 @@ const graduateSchema = Joi.object({
     "date.min": "Graduation date is too old.",
     "any.required": "Graduation date is required.",
   }),
-  Status: Joi.string().trim().valid("يبحث عن عمل", "موظف", "عمل حر").required().messages({
+  status: Joi.string().trim().valid("يبحث عن عمل", "موظف", "عمل حر").required().messages({
     "any.only": "Status must be one of: يبحث عن عمل, موظف, عمل حر.",
     "string.empty": "Status is required.",
     "any.required": "Status is required.",
   }),
-  SocialSecurityNumber: Joi.string().optional(),
+  socialSecurityNumber: Joi.string().optional(),
 });
 
 export const validateGraduateBody = (req, res, next) => {

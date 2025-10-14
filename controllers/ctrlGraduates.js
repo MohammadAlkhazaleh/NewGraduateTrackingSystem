@@ -46,7 +46,7 @@ const getGraduates = async (req, res) => {
 
 const AddGraduate = async (req, res) => {
   const currentUserId  = req.user.id;
-  const { userId, batchNumber, institute, major, age, region, graduationDate, Status, SocialSecurityNumber } = req.body;
+  const { userId, batchNumber, institute, major, birthDate, region, graduationDate, status, socialSecurityNumber } = req.body;
 
   try {
     const newGraduate = await Graduate.create({
@@ -54,11 +54,11 @@ const AddGraduate = async (req, res) => {
       batchNumber,
       institute,
       major,
-      age,
+      birthDate,
       region,
       graduationDate,
-      Status,
-      SocialSecurityNumber,
+      status,
+      socialSecurityNumber,
       createdBy: currentUserId,
       updatedBy: null,
       deletedBy: null
