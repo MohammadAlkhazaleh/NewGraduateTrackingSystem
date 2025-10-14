@@ -3,7 +3,7 @@ import Sequlize from "../db.js"
 import User from "./User.js"
 
 const Job = Sequlize.define("Job", {
-  jobId: {
+  id: {
     type: DataTypes.INTEGER,
     autoIncrement: true,
     primaryKey: true,

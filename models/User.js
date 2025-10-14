@@ -9,7 +9,7 @@ const SALT_ROUNDS = 10;
 const isBcryptHash = (s) => typeof s === "string" && /^\$2[aby]\$\d{2}\$/.test(s);
 
 const User = sequelize.define("User", {
-  userId: {
+  id: {
     type: DataTypes.INTEGER,
     autoIncrement: true,
     primaryKey: true,

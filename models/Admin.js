@@ -3,7 +3,7 @@ import sequelize from "../db.js";
 import User from "./User.js";
 
 const Admin = sequelize.define("Admin", {
-  adminId: {
+  id: {
     type: DataTypes.INTEGER,
     autoIncrement: true,
     primaryKey: true,

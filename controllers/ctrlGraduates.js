@@ -133,7 +133,7 @@ const getGraduateById = async (req, res) => {
 
   try {
     const graduate = await Graduate.findOne({
-      where: { userId },
+      where: { userId: userId },
       attributes: [
         "batchNumber","institute","major","birthDate","region","graduationDate","status","socialSecurityNumber"],
       include: [

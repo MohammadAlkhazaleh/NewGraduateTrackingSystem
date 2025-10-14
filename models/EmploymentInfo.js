@@ -2,7 +2,7 @@ import { DataTypes } from "sequelize";
 import sequelize from "../db.js";
 import Graduate from "./Graduate.js";
 import { logAction } from "../utils/logger.js";
-import { create } from "domain";
+import Job from "./Job.js";
 
 // تعريف الموديل
 const EmploymentInfo = sequelize.define("EmploymentInfo", {
@@ -12,26 +12,26 @@ const EmploymentInfo = sequelize.define("EmploymentInfo", {
     primaryKey: true,
     autoIncrement: true,
   },
-  GraduateId: {
+  graduateId: {
     type: DataTypes.INTEGER,
     allowNull: false,
   },
-  JobId: {
+  jobId: {
     type: DataTypes.INTEGER,
     allowNull: false,
   },
-  OrderProgressStatus: {
+  orderProgressStatus: {
     type: DataTypes.STRING,
     allowNull: false,
     validate: {
     isIn: [["تم التقدم", "تم القبول", "تم إنهاء العمل"]]
   }
   },
-  StartDate: {
+  startDate: {
     type: DataTypes.DATE,
     allowNull: true,
   },
-  EndDate: {
+  endDate: {
     type: DataTypes.DATE,
     allowNull: true,
   },
@@ -118,7 +118,9 @@ EmploymentInfo.afterDestroy((employmentInfo, options) => {
 });
 
 // العلاقات
-Graduate.hasMany(EmploymentInfo, { foreignKey: "GraduateId" });
-EmploymentInfo.belongsTo(Graduate, { foreignKey: "GraduateId" });
+Graduate.hasMany(EmploymentInfo, { foreignKey: "graduateId" });
+EmploymentInfo.belongsTo(Graduate, { foreignKey: "graduateId" });
+Job.hasMany(EmploymentInfo, { foreignKey: "jobId" });
+EmploymentInfo.belongsTo(Job, { foreignKey: "jobId" });
 
 export default EmploymentInfo;

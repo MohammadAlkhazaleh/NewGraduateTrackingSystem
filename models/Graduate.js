@@ -2,7 +2,7 @@ import { DataTypes } from "sequelize";
 import sequelize from "../db.js";
 
 const Graduate = sequelize.define("Graduate", {
-  Id: {
+  id: {
     type: DataTypes.INTEGER,
     autoIncrement: true,
     primaryKey: true
@@ -25,7 +25,7 @@ const Graduate = sequelize.define("Graduate", {
   },
   birthDate: {
     type: DataTypes.DATE,
-    allowNull: true, // تجنب الخطأ عند إضافة عمود جديد على جدول موجود
+    allowNull: false, 
   },
   region: {
     type: DataTypes.STRING,

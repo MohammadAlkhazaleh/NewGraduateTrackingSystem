@@ -12,13 +12,13 @@ router.get(
   ctrlCounts.getJobCountsAtYourRegion
 );
 
-// عدد الخريجين في إقليم المستخدم
-// router.get(
-//   "/graduates/region",
-//   authenticateToken,
-//   authorizeRoles(1, 2),
-//   ctrlCounts.getGraduateCountsAtYourRegion
-// );
+//عدد الخريجين في إقليم المستخدم
+router.get(
+  "/graduates/region",
+  authenticateToken,
+  authorizeRoles(1, 2),
+  ctrlCounts.getGraduatesCountsAtYourRegion
+);
 
 // نسبة التوظيف لكل دفعة في إقليم المستخدم وتخصصه
 router.get(

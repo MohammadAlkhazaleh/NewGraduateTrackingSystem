@@ -51,13 +51,13 @@ const AddUser = async (req, res) => {
     logAction({
       level: "info",
       action: "createUser",
-      entityId: newUser.userId,
+      entityId: newUser.id,
       status: "success",
       message: "User created successfully"
     });
 
     res.status(201).json({
-      userId: newUser.userId,
+      userId: newUser.id,
       fullName: `${newUser.firstName} ${newUser.lastName}`,
       firstName: newUser.firstName,
       lastName: newUser.lastName,
@@ -90,12 +90,12 @@ const UpdateUser = async (req, res) => {
   const { firstName, lastName, nationalId, phoneNumber, password, roleId } = req.body;
 
   try {
-    const user = await User.findByPk(userId);
+    const user = await User.findByPk(updatedBy);
     if (!user) {
       logAction({
         level: "warn",
         action: "updateUser",
-        entityId: userId,
+        entityId: updatedBy,
         status: "fail",
         message: "User not found"
       });
@@ -107,13 +107,13 @@ const UpdateUser = async (req, res) => {
     logAction({
       level: "info",
       action: "updateUser",
-      entityId: userId,
+      entityId: updatedBy,
       status: "success",
       message: "User updated successfully"
     });
 
     res.status(200).json({
-      userId: user.userId,
+      userId: user.id,
       fullName: `${user.firstName} ${user.lastName}`,
       firstName: user.firstName,
       lastName: user.lastName,
@@ -124,7 +124,7 @@ const UpdateUser = async (req, res) => {
     logAction({
       level: "error",
       action: "updateUser",
-      entityId: userId,
+      entityId: updatedBy,
       status: "fail",
       message: error.message
     });
@@ -136,12 +136,12 @@ const UpdateUser = async (req, res) => {
 const DeleteUser = async (req, res) => {
   const deletedBy = req.user.id;
   try {
-    const user = await User.findByPk(userId);
+    const user = await User.findByPk(deletedBy);
     if (!user) {
       logAction({
         level: "warn",
         action: "deleteUser",
-        entityId: userId,
+        entityId: deletedBy,
         status: "fail",
         message: "User not found"
       });
@@ -153,7 +153,7 @@ const DeleteUser = async (req, res) => {
     logAction({
       level: "info",
       action: "deleteUser",
-      entityId: userId,
+      entityId: deletedBy,
       status: "success",
       message: "User deleted successfully"
     });
@@ -163,7 +163,7 @@ const DeleteUser = async (req, res) => {
     logAction({
       level: "error",
       action: "deleteUser",
-      entityId: userId,
+      entityId: deletedBy,
       status: "fail",
       message: error.message
     });
@@ -174,7 +174,7 @@ const DeleteUser = async (req, res) => {
 // جلب كل المستخدمين
 const getUsers = async (req, res) => {
   try {
-    const users = await User.findAll({ attributes: ['userId', 'firstName', 'lastName', 'fullName', 'phoneNumber', 'roleId'] });
+    const users = await User.findAll({ attributes: ['firstName', 'lastName', 'fullName', 'phoneNumber', 'roleId'] });
 
     logAction({
       level: "info",

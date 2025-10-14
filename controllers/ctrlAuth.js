@@ -59,7 +59,7 @@ const login = async (req, res) => {
     }
 
     const token = jwt.sign(
-      { id: user.userId, roleId: user.roleId },
+      { id: user.id, roleId: user.roleId },
       process.env.JWT_SECRET,
       { expiresIn: "1h" }
     );

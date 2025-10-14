@@ -3,15 +3,66 @@ import Job from "../models/Job.js";
 import User from "../models/User.js";
 import ctrlEmploymentInfo from "./ctrlEmploymentInfo.js";
 import { logAction } from "../utils/logger.js";
+import sequelize from "../db.js";
 
 // إضافة وظيفة جديدة
-const AddJob = async (req, res) => {
-  const userId = req.user.id;
-   const { title, description, location, salary, employer, priority, requirements, jobType, postDate } = req.body;
-  try {
+// const AddJob = async (req, res) => {
+//   const userId = req.user.id;
+//    const { title, description, location, salary, employer, priority, requirements, jobType, postDate } = req.body;
+//   try {
    
 
-    const newJob = await Job.create({
+//     const newJob = await Job.create({
+//       title,
+//       description,
+//       location,
+//       salary,
+//       employer,
+//       priority,
+//       requirements,
+//       jobType,
+//       postDate,
+      
+//     },{createdBy: userId});
+
+//     logAction({
+//       level: "info",
+//       action: "createJob",
+//       entityId: newJob.id,
+//       userId,
+//       status: "success",
+//       message: "Job created successfully"
+//     });
+
+//     res.status(201).json({ newJob });
+//     return newJob; // مهم للاستخدام الداخلي
+//   } catch (err) {
+//     logAction({
+//       level: "error",
+//       action: "createJob",
+//       status: "fail",
+//       message: err.message
+//     });
+//     res.status(500).json({ error: err.message });
+//     return null;
+//   }
+// };
+
+const createJobLogic = async (data, userId, transaction = null) => {
+  const {
+    title,
+    description,
+    location,
+    salary,
+    employer,
+    priority,
+    requirements,
+    jobType,
+    postDate
+  } = data;
+
+  const newJob = await Job.create(
+    {
       title,
       description,
       location,
@@ -21,9 +72,18 @@ const AddJob = async (req, res) => {
       requirements,
       jobType,
       postDate,
-      
-    },{createdBy: userId});
+      createdBy: userId
+    },
+    { transaction }
+  );
 
+  return newJob;
+};
+const AddJob = async (req, res) => {
+  const userId = req.user.id;
+
+  try {
+    const newJob = await createJobLogic(req.body, userId);
     logAction({
       level: "info",
       action: "createJob",
@@ -33,8 +93,7 @@ const AddJob = async (req, res) => {
       message: "Job created successfully"
     });
 
-    res.status(201).json({ newJob });
-    return newJob; // مهم للاستخدام الداخلي
+    return res.status(201).json({ newJob });
   } catch (err) {
     logAction({
       level: "error",
@@ -42,8 +101,7 @@ const AddJob = async (req, res) => {
       status: "fail",
       message: err.message
     });
-    res.status(500).json({ error: err.message });
-    return null;
+    return res.status(500).json({ error: err.message });
   }
 };
 
@@ -212,12 +270,114 @@ const DeleteJob = async (req, res) => {
 };
 
 // العمل لوظيفة جديدة (غير موجودة)
-const workForNotExistJob = async (req, res) => {
-  try {
-    const userId  = req.user.id;
-    const userGraduate = await Graduate.findOne({ where: { userId } });
+// const workForNotExistJob = async (req, res) => {
+//   try {
+//     const userId  = req.user.id;
+//     const userGraduate = await Graduate.findOne({ where: { userId } });
 
-    if (!userGraduate) {
+//     if (!userGraduate) {
+//       logAction({
+//         level: "warn",
+//         action: "workForNotExistJob",
+//         userId,
+//         status: "fail",
+//         message: "No graduate associated with this user"
+//       });
+//       return res.status(404).json({ message: "No graduate associated with this user." });
+//     }
+
+//     const newJob = await AddJob(req, res);
+//     if (!newJob) return;
+
+//     req.body.newJobId = newJob.id;
+//     const newEmploymentInfo = await ctrlEmploymentInfo.AddEmploymentInfo(req, res);
+
+//     logAction({
+//       level: "info",
+//       action: "workForNotExistJob",
+//       entityId: newJob.id,
+//       userId,
+//       status: "success",
+//       message: "Graduate assigned to new job"
+//     });
+
+//     res.status(201).json({ newJob, newEmploymentInfo });
+//   } catch (err) {
+//     logAction({
+//       level: "error",
+//       action: "workForNotExistJob",
+//       status: "fail",
+//       message: err.message
+//     });
+//     res.status(500).json({ error: err.message });
+//   }
+// };
+
+// const workForNotExistJob = async (req, res) => {
+//   const userId = req.user.id;
+//   const ip = req.ip;
+//   const t = await sequelize.transaction();
+
+//   try {
+//     const graduate = await Graduate.findOne({
+//       where: { id: userId },
+//       transaction: t
+//     });
+
+//     if (!graduate) {
+//       await t.rollback();
+//       logAction({
+//         level: "warn",
+//         action: "workForNotExistJob",
+//         userId,
+//         status: "fail",
+//         message: "No graduate associated with this user"
+//       });
+//       return res.status(404).json({ message: "No graduate associated with this user." });
+//     }
+
+//     const newJob = await createJobLogic(req.body, userId, t);
+//     req.body.newJobId = newJob.id;
+
+//     const newEmploymentInfo = await addEmploymentLogic(req.body, userId, ip, t);
+
+//     await t.commit();
+
+//     logAction({
+//       level: "info",
+//       action: "workForNotExistJob",
+//       entityId: newJob.id,
+//       userId,
+//       status: "success",
+//       message: "Graduate assigned to new job"
+//     });
+
+//     return res.status(201).json({ newJob, newEmploymentInfo });
+//   } catch (err) {
+//     await t.rollback();
+//     logAction({
+//       level: "error",
+//       action: "workForNotExistJob",
+//       status: "fail",
+//       message: err.message
+//     });
+//     return res.status(500).json({ error: err.message });
+//   }
+// };
+
+const workForNotExistJob = async (req, res) => {
+  const userId = req.user.id;
+  const ip = req.ip;
+  const t = await sequelize.transaction();
+
+  try {
+    const graduate = await Graduate.findOne({
+      where: { userId: userId },
+      transaction: t
+    });
+
+    if (!graduate) {
+      await t.rollback();
       logAction({
         level: "warn",
         action: "workForNotExistJob",
@@ -228,11 +388,12 @@ const workForNotExistJob = async (req, res) => {
       return res.status(404).json({ message: "No graduate associated with this user." });
     }
 
-    const newJob = await AddJob(req, res);
-    if (!newJob) return;
+    const newJob = await createJobLogic(req.body, userId, t);
+    req.body.newJobId = newJob.id;
 
-    req.body.JobId = newJob.id;
-    const newEmploymentInfo = await ctrlEmploymentInfo.AddEmploymentInfo(req, res);
+    const newEmploymentInfo = await ctrlEmploymentInfo.addEmploymentLogic(req.body, userId, ip, t);
+
+    await t.commit();
 
     logAction({
       level: "info",
@@ -243,31 +404,83 @@ const workForNotExistJob = async (req, res) => {
       message: "Graduate assigned to new job"
     });
 
-    res.status(201).json({ newJob, newEmploymentInfo });
+    return res.status(201).json({ newJob, newEmploymentInfo });
   } catch (err) {
+    await t.rollback();
     logAction({
       level: "error",
       action: "workForNotExistJob",
       status: "fail",
       message: err.message
     });
-    res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: err.message });
   }
 };
 
+
 // العمل لوظيفة موجودة
+// const workForExistJob = async (req, res) => {
+//   const userId =req.user.id;
+//   const { JobId } = req.body;
+//   try {
+
+//     const job = await getJobById(JobId);
+//     if (!job) return res.status(404).json({ message: "No job with this id." });
+
+//     const isApplied = await ctrlEmploymentInfo.CheckGraduateAppliedToJob(req, res);
+//     if (!isApplied) return res.status(400).json({ message: "Graduate did not make any order to job" });
+
+//     const EmpInfo = await ctrlEmploymentInfo.AddEmploymentInfo(req, res);
+
+//     logAction({
+//       level: "info",
+//       action: "workForExistJob",
+//       entityId: JobId,
+//       userId,
+//       status: "success",
+//       message: "Graduate assigned to existing job"
+//     });
+
+//     res.status(201).json({ EmpInfo });
+//   } catch (err) {
+//     logAction({
+//       level: "error",
+//       action: "workForExistJob",
+//       status: "fail",
+//       message: err.message
+//     });
+//     res.status(500).json({ error: err.message });
+//   }
+// };
+
 const workForExistJob = async (req, res) => {
-  const userId =req.user.id;
+  const userId = req.user.id;
+  const ip = req.ip;
   const { JobId } = req.body;
+  const t = await sequelize.transaction();
+
   try {
+    const job = await Job.findByPk(JobId, { transaction: t });
+    if (!job) {
+      await t.rollback();
+      return res.status(404).json({ message: "No job with this id." });
+    }
 
-    const job = await getJobById(JobId);
-    if (!job) return res.status(404).json({ message: "No job with this id." });
+    // تحقّق إن الخريج قدّم فعلاً للوظيفة
+    const isApplied = await EmploymentInfo.findOne({
+      where: { GraduateId: userId, JobId, OrderProgressStatus: "تم القبول" },
+      transaction: t
+    });
 
-    const isApplied = await ctrlEmploymentInfo.CheckGraduateAppliedToJob(req, res);
-    if (!isApplied) return res.status(400).json({ message: "Graduate did not make any order to job" });
+    if (!isApplied) {
+      await t.rollback();
+      return res.status(400).json({ message: "Graduate did not make any order to job" });
+    }
 
-    const EmpInfo = await ctrlEmploymentInfo.AddEmploymentInfo(req, res);
+    req.body.newJobId = JobId;
+    const emp = await addEmploymentLogic(req.body, userId, ip, t);
+
+    await t.commit();
 
     logAction({
       level: "info",
@@ -278,15 +491,16 @@ const workForExistJob = async (req, res) => {
       message: "Graduate assigned to existing job"
     });
 
-    res.status(201).json({ EmpInfo });
+    return res.status(201).json({ emp });
   } catch (err) {
+    await t.rollback();
     logAction({
       level: "error",
       action: "workForExistJob",
       status: "fail",
       message: err.message
     });
-    res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: err.message });
   }
 };
 

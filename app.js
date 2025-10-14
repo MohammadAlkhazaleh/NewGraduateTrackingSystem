@@ -14,7 +14,7 @@ import jobRoutes from "./routes/Job.routes.js";
 import countRoutes from "./routes/Counts.routes.js";
 import { loginLimiter } from "./middleware/attacks.js";
 import askAI from "./routes/AI.routes.js";
-
+import EmpInfoRoutes from "./routes/EmploymentInfo.routes.js";
 const app = express();
 const port = 3000;
 app.use(helmet());
@@ -58,9 +58,10 @@ app.use("/jobs",jobRoutes);
 app.use("/counts",countRoutes);
 
 app.use("/admin",adminRoutes);
-//hazem
+
 app.use("/ask",askAI);
 
+app.use("/employmentInfo", EmpInfoRoutes);
 
 app.get("/profile", authenticateToken, (req, res) => {
   
@@ -72,7 +73,7 @@ app.get("/profile", authenticateToken, (req, res) => {
     await sequelize.authenticate(); 
     console.log("✅ Database connected...");
 
-    await sequelize.sync({ alter : true }); 
+    await sequelize.sync({ force : true }); 
     console.log("✅ All models synchronized");
 
     app.listen(port, () => {

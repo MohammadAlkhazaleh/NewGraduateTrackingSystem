@@ -2,9 +2,10 @@ import jwt from "jsonwebtoken";
 import { logAction } from "../utils/logger.js"; // استدعاء الـ helper
 
 export const authenticateToken = async (req, res, next) => {
+  
   const authHeader = req.headers["authorization"];
   const token = authHeader && authHeader.split(" ")[1];
-
+console.log(token);
   if (!token) {
     logAction({
       level: "warn",

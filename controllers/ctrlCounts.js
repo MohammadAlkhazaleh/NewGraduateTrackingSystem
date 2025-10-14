@@ -80,4 +80,22 @@ const getJobCountsAtYourRegion = async (req, res) => {
   }
 };
 
-export default { getGraduateStats, NumberOfEmployedPerBatchAtYourRegion, getJobCountsAtYourRegion };
+const getGraduatesCountsAtYourRegion = async (req, res) => {
+  const userId = req.user.id;
+  try {
+    const graduate = await Graduate.findOne({ where: { userId } });
+    if (!graduate) {
+      logAction({ level: "warn", action: "getGraduatesCountsAtYourRegion", status: "fail", message: "Graduate not found", ip: req.ip, userAgent: req.headers["user-agent"], userId });
+      return res.status(404).json({ message: "Graduate not found" });
+    }
+
+    const count  = await Graduate.count({ where: { region : graduate.region } });
+
+    logAction({ level: "info", action: "getGraduatesCountsAtYourRegion", status: "success", message: `Total graduates: ${count}`, ip: req.ip, userAgent: req.headers["user-agent"], userId });  
+    res.status(200).json(count);
+  } catch (error) {
+    logAction({ level: "error", action: "getGraduatesCountsAtYourRegion", status: "fail", message: error.message, ip: req.ip, userAgent: req.headers["user-agent"], userId: req.user?.id });
+    res.status(500).send({ message: error.message });
+  }
+};
+export default { getGraduateStats, NumberOfEmployedPerBatchAtYourRegion, getJobCountsAtYourRegion ,getGraduatesCountsAtYourRegion};
