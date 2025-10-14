@@ -192,16 +192,16 @@ const getJobById = async (req,res) => {
 // تحديث وظيفة
 const UpdateJob = async (req, res) => {
 
-  const { SearchedTitle , SearchedEmployer } = req.params;
+  const { jobId } = req.params;
   const { title, description, location, salary, employer, priority, requirements, jobType, postDate } = req.body;
   const updatedBy= req.user.id;
   try {
-    const job = await Job.findOne({where :{title:SearchedTitle,employer:SearchedEmployer}});
+    const job = await Job.findByPk(jobId);
     if (!job) {
       logAction({
         level: "warn",
         action: "updateJob",
-        entityId: SearchedTitle + " - " + SearchedEmployer,
+        entityId: jobId,
         status: "fail",
         message: "Job not found"
       });
@@ -212,7 +212,7 @@ await job.update({ title, description, location, salary, employer, priority, req
     logAction({
       level: "info",
       action: "updateJob",
-      entityId: SearchedTitle + " - " + SearchedEmployer,
+      entityId: jobId,
       updatedBy :updatedBy,
       status: "success",
       message: "Job updated successfully"
@@ -223,7 +223,7 @@ await job.update({ title, description, location, salary, employer, priority, req
     logAction({
       level: "error",
       action: "updateJob",
-      entityId: SearchedTitle + " - " + SearchedEmployer,
+      entityId: jobId,
       status: "fail",
       message: err.message
     });
@@ -233,15 +233,15 @@ await job.update({ title, description, location, salary, employer, priority, req
 
 // حذف وظيفة
 const DeleteJob = async (req, res) => {
-  const { SearchedTitle , SearchedEmployer } = req.params;
+  const { jobId } = req.params;
   const deletedBy = req.user.id;
   try {
-    const job = await Job.findOne({where :{title:SearchedTitle,employer:SearchedEmployer}});
+    const job = await Job.findByPk(jobId);
     if (!job) {
       logAction({
         level: "warn",
         action: "deleteJob",
-        entityId: SearchedTitle + " - " + SearchedEmployer,
+        entityId: jobId,
         status: "fail",
         message: "Job not found"
       });
@@ -254,7 +254,7 @@ const DeleteJob = async (req, res) => {
     logAction({
       level: "info",
       action: "deleteJob",
-      entityId:  SearchedTitle + " - " + SearchedEmployer,
+      entityId:  jobId,
       status: "success",
       message: "Job deleted successfully"
     });
@@ -264,7 +264,7 @@ const DeleteJob = async (req, res) => {
     logAction({
       level: "error",
       action: "deleteJob",
-      entityId:  SearchedTitle + " - " + SearchedEmployer,
+      entityId: jobId,
       status: "fail",
       message: err.message
     });
