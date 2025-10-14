@@ -107,22 +107,25 @@ const AddJob = async (req, res) => {
 
 // استرجاع كل الوظائف
 const GetJobs = async (req, res) => {
+  
   try {
     const jobs = await Job.findAll({
+      where: {status : "مفعلة", deletedAt:null},
       include: {
         model: User,
         where: { roleId: 1 },
-        attributes: []
+        attributes: [],
+        required: true
       }
     });
-    const jobs1 = await Job.findAll({
-  include: [{
-    model: User,
-    attributes: [],
-    where: { roleId: 1 },
-    required: true
-  }]
-});
+//     const jobs1 = await Job.findAll({
+//   include: [{
+//     model: User,
+//     attributes: [],
+//     where: { roleId: 1 },
+//     required: true
+//   }]
+// });
 
 // هذه تكلفنا استعلام واحد فقط ولا يمكن حقن فيه بيانات 
 // const role = parseInt(1, 10); // تحقق نوعي
@@ -189,27 +192,27 @@ const getJobById = async (req,res) => {
 // تحديث وظيفة
 const UpdateJob = async (req, res) => {
 
-  const { jobId } = req.params;
+  const { SearchedTitle , SearchedEmployer } = req.params;
   const { title, description, location, salary, employer, priority, requirements, jobType, postDate } = req.body;
   const updatedBy= req.user.id;
   try {
-    const job = await Job.findByPk(jobId);
+    const job = await Job.findOne({where :{title:SearchedTitle,employer:SearchedEmployer}});
     if (!job) {
       logAction({
         level: "warn",
         action: "updateJob",
-        entityId: jobId,
+        entityId: SearchedTitle + " - " + SearchedEmployer,
         status: "fail",
         message: "Job not found"
       });
       return res.status(404).json({ message: "No job with this Id." });
     }
-await job.update({ title, description, location, salary, employer, priority, requirements, jobType, createdBy: updatedBy, postDate },{updatedBy :updatedBy});
+await job.update({ title, description, location, salary, employer, priority, requirements, jobType, postDate },{updatedBy :updatedBy});
  
     logAction({
       level: "info",
       action: "updateJob",
-      entityId: job.id,
+      entityId: SearchedTitle + " - " + SearchedEmployer,
       updatedBy :updatedBy,
       status: "success",
       message: "Job updated successfully"
@@ -220,7 +223,7 @@ await job.update({ title, description, location, salary, employer, priority, req
     logAction({
       level: "error",
       action: "updateJob",
-      entityId: jobId,
+      entityId: SearchedTitle + " - " + SearchedEmployer,
       status: "fail",
       message: err.message
     });
@@ -230,15 +233,15 @@ await job.update({ title, description, location, salary, employer, priority, req
 
 // حذف وظيفة
 const DeleteJob = async (req, res) => {
-  const { jobId } = req.params;
+  const { SearchedTitle , SearchedEmployer } = req.params;
   const deletedBy = req.user.id;
   try {
-    const job = await Job.findByPk(jobId);
+    const job = await Job.findOne({where :{title:SearchedTitle,employer:SearchedEmployer}});
     if (!job) {
       logAction({
         level: "warn",
         action: "deleteJob",
-        entityId: jobId,
+        entityId: SearchedTitle + " - " + SearchedEmployer,
         status: "fail",
         message: "Job not found"
       });
@@ -251,7 +254,7 @@ const DeleteJob = async (req, res) => {
     logAction({
       level: "info",
       action: "deleteJob",
-      entityId: jobId,
+      entityId:  SearchedTitle + " - " + SearchedEmployer,
       status: "success",
       message: "Job deleted successfully"
     });
@@ -261,7 +264,7 @@ const DeleteJob = async (req, res) => {
     logAction({
       level: "error",
       action: "deleteJob",
-      entityId: jobId,
+      entityId:  SearchedTitle + " - " + SearchedEmployer,
       status: "fail",
       message: err.message
     });
