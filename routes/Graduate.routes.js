@@ -22,7 +22,7 @@ router.post(
 );
 
 router.put(
-  "/:GraduateId",
+  "/:nationalId",
   authenticateToken,
   authorizeRoles(1),
   validateBody.validateGraduateBody,
@@ -30,14 +30,14 @@ router.put(
 );
 
 router.delete(
-  "/:GraduateId",
+  "/:nationalId",
   authenticateToken,
   authorizeRoles(1),
   ctrlGraduates.DeleteGraduate
 );
 
 router.patch(
-  "/:GraduateId",
+  "/:nationalId",
   authenticateToken,
   authorizeRoles(1,2),
   validateBody_Patch.validateGraduatePatch,
@@ -48,6 +48,6 @@ router.get(
   "/me",
   authenticateToken,
   authorizeRoles(1,2),
-  ctrlGraduates.getGraduateById
+  ctrlGraduates.getGraduateByNationalId
 );
 export default router;

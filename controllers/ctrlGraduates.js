@@ -77,11 +77,11 @@ const AddGraduate = async (req, res) => {
 
 const UpdateGraduate = async (req, res) => {
   const updatedBy = req.user.id;
-  const { GraduateId } = req.params;
+  const { nationalId } = req.params;
   const { batchNumber, institute, major, age, region, graduationDate, status, socialSecurityNumber } = req.body;
 
   try {
-    const graduate = await Graduate.findByPk(GraduateId);
+    const graduate = await Graduate.findOne({where : {nationalId:nationalId}});
     if (!graduate) {
       logAction({ level: "warn", action: "UpdateGraduate", status: "fail", message: "Graduate not found", updatedBy, ip: req.ip });
       return res.status(404).json({ error: "Graduate not found" });
@@ -109,10 +109,10 @@ const UpdateGraduate = async (req, res) => {
 
 const DeleteGraduate = async (req, res) => {
   const  deletedBy = req.user.id; 
-  const { GraduateId } = req.params;
+  const { nationalId } = req.params;
 
   try {
-    const graduate = await Graduate.findByPk(GraduateId);
+    const graduate = await Graduate.findOne({where : {nationalId:nationalId}});
     if (!graduate) {
       logAction({ level: "warn", action: "DeleteGraduate", status: "fail", message: "Graduate not found", deletedBy, ip: req.ip });
       return res.status(404).json({ error: "Graduate not found" });
@@ -128,12 +128,13 @@ const DeleteGraduate = async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 };
-const getGraduateById = async (req, res) => {
+const getGraduateByNationalId = async (req, res) => {
   const  userId  = req.user.id;
+  const { nationalId } = req.params;
 
   try {
     const graduate = await Graduate.findOne({
-      where: { userId: userId },
+      where: { nationalId: nationalId },
       attributes: [
         "batchNumber","institute","major","birthDate","region","graduationDate","status","socialSecurityNumber"],
       include: [
@@ -144,13 +145,13 @@ const getGraduateById = async (req, res) => {
       ]
     });
     if (!graduate) {
-      logAction({ level: "warn", action: "getGraduateById", status: "fail", message: "Graduate not found", userId, ip: req.ip });
+      logAction({ level: "warn", action: "getGraduateByNationalId", status: "fail", message: "Graduate not found", userId, ip: req.ip });
       return res.status(404).json({ message: "Graduate not found." });
     }
-    logAction({ level: "info", action: "getGraduateById", status: "success", message: "Graduate fetched", userId, ip: req.ip });
+    logAction({ level: "info", action: "getGraduateByNationalId", status: "success", message: "Graduate fetched", userId, ip: req.ip });
     return res.status(200).json({ graduate });
   } catch (err) {
-    logAction({ level: "error", action: "getGraduateById", status: "fail", message: err.message, userId, ip: req.ip });
+    logAction({ level: "error", action: "getGraduateByNationalId", status: "fail", message: err.message, userId, ip: req.ip });
     return res.status(500).json({ error: err.message });
   } 
 };
@@ -159,5 +160,5 @@ export default {
   AddGraduate,
   UpdateGraduate,
   DeleteGraduate,
-  getGraduateById
+  getGraduateByNationalId
 };
