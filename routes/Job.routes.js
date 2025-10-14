@@ -14,7 +14,7 @@ router.get(
 );
 
 router.delete(
-  "/:SearchedTitle/:SearchedEmployer",
+  "/:jobId",
   authenticateToken,
   authorizeRoles(1, 2),
   ctrlJobs.DeleteJob
@@ -27,8 +27,8 @@ router.patch(
   validateBody_Patch.validateJobPatch,
   ctrlJobs.UpdateJob
 );
-router.UpdateJob(
-  "/:SearchedTitle/:SearchedEmployer",
+router.put(
+  "/:jobId",
   authenticateToken,
   authorizeRoles(1),
   validateBody.validateJobBody_ByUser,
