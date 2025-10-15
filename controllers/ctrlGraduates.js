@@ -163,7 +163,7 @@ const getGraduateById = async (req, res) => {
       include: [
         {
           model: User,
-          attributes: ["firstName", "nationalId", "phoneNumber"]
+           attributes: ["firstName", "phoneNumber"]
         }
       ]
     });
