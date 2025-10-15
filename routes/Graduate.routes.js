@@ -49,7 +49,7 @@ router.patch(
   authenticateToken,
   authorizeRoles(1,2),
   validateBody_Patch.validateGraduatePatch,
-  ctrlGraduates.UpdateGraduate
+  ctrlGraduates.updateGraduateAndUser
 );
 
 router.get(
