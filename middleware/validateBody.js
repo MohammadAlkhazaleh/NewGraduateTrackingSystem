@@ -535,5 +535,6 @@ export default {
   //validateEmploymentInfo_workForNotExistJob,
   validateCombinedAddJob_EmpInfo_ForNotExistJobSchemaData,
   validateLogin,
-  validateUserAndGraduateBody
+  validateUserAndGraduateBody,
+  validateNationalId
 };

@@ -47,6 +47,7 @@ router.delete(
   "/:nationalId",
   authenticateToken,
   authorizeRoles(1),
+  validateBody.validateNationalId,
   ctrlGraduates.deleteGraduateAndUser
 );
 
@@ -62,6 +63,7 @@ router.get(
   "/me",
   authenticateToken,
   authorizeRoles(1,2),
+  validateBody.validateNationalId,
   ctrlGraduates.getGraduateByNationalId
 );
 export default router;
