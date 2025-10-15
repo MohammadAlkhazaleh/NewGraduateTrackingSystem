@@ -9,7 +9,7 @@ const router = Router();
 
 router.get("/", authenticateToken, authorizeRoles(1), ctrlUsers.getUsers);
 router.get("/:userId", authenticateToken, authorizeRoles(1), ctrlUsers.getUserById);
-router.post("/", authenticateToken, authorizeRoles(1), validateBody.validateUserBody, ctrlUsers.AddUser);
+router.post("/", authenticateToken, authorizeRoles(1), /*validateBody.validateUserBody*/ ctrlUsers.AddUser);
 router.put("/:userId", authenticateToken, authorizeRoles(1), validateBody.validateUserBody, ctrlUsers.UpdateUser);
 router.delete("/:userId", authenticateToken, authorizeRoles(1), ctrlUsers.DeleteUser);
 router.patch("/:userId", authenticateToken, authorizeRoles(1), validateBody_Patch.validateUserPatch, ctrlUsers.UpdateUser);
