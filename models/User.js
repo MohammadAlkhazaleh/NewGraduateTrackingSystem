@@ -3,6 +3,7 @@ import sequelize from "../db.js";
 import bcrypt from "bcrypt";
 import Graduate from "./Graduate.js";
 import Admin from "./Admin.js";
+import { createGraduateAndUser } from "../controllers/ctrlGraduates.js";
 
 const SALT_ROUNDS = 10;
 
@@ -46,6 +47,19 @@ const User = sequelize.define("User", {
     type: DataTypes.INTEGER, // 1 = Admin, 2 = Graduate
     allowNull: false,
   }
+  ,
+  createdBy: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+  },
+  updateBy: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+  },
+  deletedBy: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+  }
 }, {
   timestamps: true,
   paranoid: true,
@@ -53,17 +67,22 @@ const User = sequelize.define("User", {
     attributes: { exclude: ['password'] }
   },
   hooks: {
-  beforeCreate: async (user) => {
+  beforeCreate: async (user,options) => {
     if (user.password && !isBcryptHash(user.password)) {
       user.password = await bcrypt.hash(user.password, SALT_ROUNDS);
     }
+    user.createdBy =options.createdBy;
    trimStringFields(user);
   },
-  beforeUpdate: async (user) => {
+  beforeUpdate: async (user,options) => {
     if (user.changed('password') && !isBcryptHash(user.password)) {
       user.password = await bcrypt.hash(user.password, SALT_ROUNDS);
     }
+    user.createdBy =options.updateBy;
    trimStringFields(user);
+  },
+  beforeDestroy: (user,options) => {
+    user.deletedBy = options.deletedBy; 
   }
 }
 });

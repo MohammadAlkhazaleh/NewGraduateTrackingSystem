@@ -63,7 +63,7 @@ router.get(
   "/me",
   authenticateToken,
   authorizeRoles(1,2),
-  validateBody.validateNationalId,
+  // validateBody.validateNationalId,
   ctrlGraduates.getGraduateByNationalId
 );
 export default router;

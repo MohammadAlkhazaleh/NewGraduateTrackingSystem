@@ -2,7 +2,7 @@ import Graduate from "../models/Graduate.js";
 import User from "../models/User.js";
 import { logAction } from "../utils/logger.js"; // استدعاء logger
  // تأكد من استدعاء instance Sequelize
-
+import sequelize from "../db.js"; 
 const getGraduates = async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
@@ -158,7 +158,7 @@ const getGraduateByNationalId = async (req, res) => {
 export const createGraduateAndUser = async (req, res) => {
   const t = await sequelize.transaction();
   const createdBy = req.user.id;
-
+console.log(createdBy);
   const {
     firstName,
     lastName,
@@ -194,8 +194,8 @@ export const createGraduateAndUser = async (req, res) => {
 
     // أولاً: أنشئ الـUser
     const user = await User.create(
-      { firstName, lastName, nationalId, phoneNumber, roleId, password },
-      { transaction: t , createdBy }
+      { firstName, lastName, nationalId, phoneNumber, roleId, password ,createdBy},
+      { transaction: t , createdBy  :createdBy}
     );
 
     // ثانياً: أنشئ الـGraduate واربطة بالـUser
@@ -211,7 +211,7 @@ export const createGraduateAndUser = async (req, res) => {
         status,
         socialSecurityNumber,
       },
-      { transaction: t, createdBy }
+      { transaction: t ,createdBy:createdBy}
     );
 
     // نفّذ العملية كلها معًا

@@ -49,7 +49,7 @@ const Graduate = sequelize.define("Graduate", {
   },
   createdBy: { 
     type: DataTypes.INTEGER,
-    allowNull: false,
+    allowNull: true,
   },
   updatedBy: { 
     type: DataTypes.INTEGER,
@@ -63,16 +63,16 @@ const Graduate = sequelize.define("Graduate", {
   timestamps: true, 
   paranoid: true,
    hooks :{
-  beforeCreate: (job,options) => {
+  beforeCreate: (graduate,options) => {
       trimStringFields(job);
-      job.createdBy =options.createdBy;
+      graduate.createdBy =options.createdBy;
    },
   beforeUpdate: (job,options) => {
       trimStringFields(job);
-      job.updatedBy =options.updatedBy;
+      graduate.updatedBy =options.updatedBy;
    },
    beforeDestroy: (job,options) => {
-      job.deletedBy = options.deletedBy;
+      graduate.deletedBy = options.deletedBy;
    }},
      indexes: [
     { fields: ["userId"] },
