@@ -157,7 +157,7 @@ const getGraduateById = async (req, res) => {
   const  userId  = req.user.id;
   
   try {
-    const graduate = await Graduate.findOne({where: { userid: userId },
+    const graduate = await Graduate.findOne({where: { userId: userId },
       attributes: [
         "batchNumber","institute","major","birthDate","region","graduationDate","status","socialSecurityNumber"],
       include: [
@@ -168,13 +168,13 @@ const getGraduateById = async (req, res) => {
       ]
     });
     if (!graduate) {
-      logAction({ level: "warn", action: "getGraduateByNationalId", status: "fail", message: "Graduate not found", userId, ip: req.ip });
+      logAction({ level: "warn", action: "getGraduateById", status: "fail", message: "Graduate not found", userId, ip: req.ip });
       return res.status(404).json({ message: "Graduate not found." });
     }
-    logAction({ level: "info", action: "getGraduateByNationalId", status: "success", message: "Graduate fetched", userId, ip: req.ip });
+    logAction({ level: "info", action: "getGraduateById", status: "success", message: "Graduate fetched", userId, ip: req.ip });
     return res.status(200).json({ graduate });
   } catch (err) {
-    logAction({ level: "error", action: "getGraduateByNationalId", status: "fail", message: err.message, userId, ip: req.ip });
+    logAction({ level: "error", action: "getGraduateById", status: "fail", message: err.message, userId, ip: req.ip });
     return res.status(500).json({ error: err.message });
   } 
 };
