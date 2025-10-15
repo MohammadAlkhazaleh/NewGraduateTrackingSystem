@@ -105,27 +105,27 @@ const getGraduates = async (req, res) => {
 // };
 
 
-const DeleteGraduate = async (req, res) => {
-  const  deletedBy = req.user.id; 
-  const { nationalId } = req.params;
+// const DeleteGraduate = async (req, res) => {
+//   const  deletedBy = req.user.id; 
+//   const { nationalId } = req.params;
 
-  try {
-    const graduate = await Graduate.findOne({where : {nationalId:nationalId}});
-    if (!graduate) {
-      logAction({ level: "warn", action: "DeleteGraduate", status: "fail", message: "Graduate not found", deletedBy, ip: req.ip });
-      return res.status(404).json({ error: "Graduate not found" });
-    }
+//   try {
+//     const graduate = await Graduate.findOne({where : {nationalId:nationalId}});
+//     if (!graduate) {
+//       logAction({ level: "warn", action: "DeleteGraduate", status: "fail", message: "Graduate not found", deletedBy, ip: req.ip });
+//       return res.status(404).json({ error: "Graduate not found" });
+//     }
 
-    await graduate.destroy({deletedBy:deletedBy}); 
+//     await graduate.destroy({deletedBy:deletedBy}); 
 
-    logAction({ level: "info", action: "DeleteGraduate", status: "success", message: "Graduate deleted", deletedBy, ip: req.ip });
+//     logAction({ level: "info", action: "DeleteGraduate", status: "success", message: "Graduate deleted", deletedBy, ip: req.ip });
 
-    res.status(200).json({ message: "Graduate deleted successfully (soft delete)" });
-  } catch (err) {
-    logAction({ level: "error", action: "DeleteGraduate", status: "fail", message: err.message, deletedBy, ip: req.ip });
-    res.status(500).json({ error: err.message });
-  }
-};
+//     res.status(200).json({ message: "Graduate deleted successfully (soft delete)" });
+//   } catch (err) {
+//     logAction({ level: "error", action: "DeleteGraduate", status: "fail", message: err.message, deletedBy, ip: req.ip });
+//     res.status(500).json({ error: err.message });
+//   }
+// };
 const getGraduateByNationalId = async (req, res) => {
   const  userId  = req.user.id;
   const { nationalId } = req.params;
@@ -361,11 +361,70 @@ export const updateGraduateAndUser = async (req, res) => {
   }
 };
 
+
+export const deleteGraduateAndUser = async (req, res) => {
+  const t = await sequelize.transaction();
+  const deletedBy = req.user.id;
+  const { nationalId } = req.params;
+
+  try {
+    // البحث عن الـGraduate
+    const graduate = await Graduate.findOne({ where: { nationalId }, transaction: t });
+    if (!graduate) {
+      await t.rollback();
+      logAction({
+        level: "warn",
+        action: "deleteGraduateAndUser",
+        status: "fail",
+        message: "Graduate not found",
+        deletedBy,
+        ip: req.ip,
+      });
+      return res.status(404).json({ error: "Graduate not found" });
+    }
+
+    // احصل على الـ userId
+    const userId = graduate.userId;
+
+    // حذف الـGraduate
+    await graduate.destroy({ deletedBy, transaction: t });
+
+    // حذف الـUser المرتبط
+    const user = await User.findOne({ where: { id: userId }, transaction: t });
+    if (user) {
+      await user.destroy({ deletedBy, transaction: t });
+    }
+
+    await t.commit();
+
+    logAction({
+      level: "info",
+      action: "deleteGraduateAndUser",
+      status: "success",
+      message: "Graduate and User deleted successfully",
+      deletedBy,
+      ip: req.ip,
+    });
+
+    res.status(200).json({ message: "Graduate and User deleted successfully" });
+  } catch (error) {
+    await t.rollback();
+    logAction({
+      level: "error",
+      action: "deleteGraduateAndUser",
+      status: "fail",
+      message: error.message,
+      deletedBy,
+      ip: req.ip,
+    });
+    res.status(500).json({ error: error.message });
+  }
+};
+
 export default {
   getGraduates,
-  // AddGraduate,
   updateGraduateAndUser,
-  DeleteGraduate,
+  deleteGraduateAndUser,
   getGraduateByNationalId,
   createGraduateAndUser
 

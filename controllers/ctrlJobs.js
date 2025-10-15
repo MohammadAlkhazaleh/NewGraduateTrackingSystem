@@ -4,6 +4,7 @@ import User from "../models/User.js";
 import ctrlEmploymentInfo from "./ctrlEmploymentInfo.js";
 import { logAction } from "../utils/logger.js";
 import sequelize from "../db.js";
+import { Op } from "sequelize";
 
 // إضافة وظيفة جديدة
 // const AddJob = async (req, res) => {
@@ -112,15 +113,20 @@ const AddJob = async (req, res) => {
 const GetJobs = async (req, res) => {
   
   try {
-    const jobs = await Job.findAll({
-      where: {status : "مفعلة", deletedAt:null},
-      include: {
-        model: User,
-        where: { roleId: 1 },
-        attributes: [],
-        required: true
-      }
-    });
+    const jobs = await Job.findAll();
+//     const jobs = await Job.findAll({
+//       where: {
+//   status: { [Op.in]: ["مفعلة", null] },
+//   deletedAt: null
+// },
+//       include: {
+//         model: User,
+//         where: { roleId: 1 },
+//         attributes: [],
+//         required: true, 
+
+//       }
+//     });
 //     const jobs1 = await Job.findAll({
 //   include: [{
 //     model: User,

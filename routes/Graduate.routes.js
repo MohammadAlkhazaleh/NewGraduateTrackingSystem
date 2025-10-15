@@ -37,11 +37,17 @@ router.put(
   ctrlGraduates.updateGraduateAndUser
 );
 
+// router.delete(
+//   "/:nationalId",
+//   authenticateToken,
+//   authorizeRoles(1),
+//   ctrlGraduates.DeleteGraduate
+// );
 router.delete(
   "/:nationalId",
   authenticateToken,
   authorizeRoles(1),
-  ctrlGraduates.DeleteGraduate
+  ctrlGraduates.deleteGraduateAndUser
 );
 
 router.patch(
