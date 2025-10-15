@@ -153,7 +153,31 @@ const getGraduateByNationalId = async (req, res) => {
     return res.status(500).json({ error: err.message });
   } 
 };
-
+const getGraduateById = async (req, res) => {
+  const  userId  = req.user.id;
+  
+  try {
+    const graduate = await Graduate.findOne({where: { userid: userId },
+      attributes: [
+        "batchNumber","institute","major","birthDate","region","graduationDate","status","socialSecurityNumber"],
+      include: [
+        {
+          model: User,
+          attributes: ["firstName", "nationalId", "phoneNumber"]
+        }
+      ]
+    });
+    if (!graduate) {
+      logAction({ level: "warn", action: "getGraduateByNationalId", status: "fail", message: "Graduate not found", userId, ip: req.ip });
+      return res.status(404).json({ message: "Graduate not found." });
+    }
+    logAction({ level: "info", action: "getGraduateByNationalId", status: "success", message: "Graduate fetched", userId, ip: req.ip });
+    return res.status(200).json({ graduate });
+  } catch (err) {
+    logAction({ level: "error", action: "getGraduateByNationalId", status: "fail", message: err.message, userId, ip: req.ip });
+    return res.status(500).json({ error: err.message });
+  } 
+};
 
 export const createGraduateAndUser = async (req, res) => {
   const t = await sequelize.transaction();
@@ -426,6 +450,7 @@ export default {
   updateGraduateAndUser,
   deleteGraduateAndUser,
   getGraduateByNationalId,
-  createGraduateAndUser
+  createGraduateAndUser,
+  getGraduateById
 
 };
