@@ -188,38 +188,68 @@ const DeleteEmploymentInfo = async (req, res) => {
     return res.status(500).json({ error: err.message });
   }
 };
+// const getEmploymentInfos = async (req, res) => {
+//   const userId = req.user.id;
+//   try {
+//     const graduate = await Graduate.findOne({ where: { userId: userId } });
+//     if (!graduate) {
+//       logAction({ level: "warn", action: "getEmploymentInfos", status: "fail", message: "Graduate not found", userId, ip: req.ip });
+//       return res.status(404).json({ message: "Graduate not found." });
+//     }
+// const THIRTY_DAYS_AGO = new Date();
+// THIRTY_DAYS_AGO.setDate(THIRTY_DAYS_AGO.getDate() - 30);
+// const employmentInfos =await Job.findAll({attributes:["title","employer"],
+//   include: [{
+//     model: EmploymentInfo,
+//     where: { graduateId: graduate.id, OrderProgressStatus:  'تم التقدم' },
+//     required: true
+//   }],
+//   where: {
+//     createdAt: {
+//       [Op.gte]: THIRTY_DAYS_AGO
+//     }
+//   }
+// });
+//   //   const employmentInfos = await EmploymentInfo.findAll({
+//   //     where :{id : graduate.id ,  createdAt: {
+//   //     [Op.gte]: THIRTY_DAYS_AGO
+//   //   },OrderProgressStatus: {[Op.ne]: 'تم التقدم'} }}
+//   // );
+//     return res.status(200).json({ employmentInfos });
+//   }
+//     catch (err) {
+//     logAction({ level: "error", action: "getEmploymentInfos", status: "fail", message: err.message, userId, ip: req.ip });
+//     return res.status(500).json({ error: err.message });
+//   }
+// }
+
 const getEmploymentInfos = async (req, res) => {
   const userId = req.user.id;
   try {
+    // احصل على بيانات الـ graduate
     const graduate = await Graduate.findOne({ where: { userId: userId } });
     if (!graduate) {
       logAction({ level: "warn", action: "getEmploymentInfos", status: "fail", message: "Graduate not found", userId, ip: req.ip });
       return res.status(404).json({ message: "Graduate not found." });
     }
-const THIRTY_DAYS_AGO = new Date();
-THIRTY_DAYS_AGO.setDate(THIRTY_DAYS_AGO.getDate() - 30);
-const employmentInfos =await Job.findAll({attributes:["title","employer"],
-  include: [{
-    model: EmploymentInfo,
-    where: { GraduateId: graduate.id, OrderProgressStatus: {[Op.ne]: 'تم التقدم'} },
-    required: true
-  }],
-  where: {
-    createdAt: {
-      [Op.gte]: THIRTY_DAYS_AGO
-    }
-  }
-});
-  //   const employmentInfos = await EmploymentInfo.findAll({
-  //     where :{id : graduate.id ,  createdAt: {
-  //     [Op.gte]: THIRTY_DAYS_AGO
-  //   },OrderProgressStatus: {[Op.ne]: 'تم التقدم'} }}
-  // );
+
+    // جلب كل الوظائف المرتبطة بـ EmploymentInfo للـ graduate
+    const employmentInfos = await Job.findAll({
+      attributes: ["title", "employer"],
+      include: [{
+        model: EmploymentInfo,
+        where: { graduateId: graduate.id, orderProgressStatus: {
+  [Op.in]: ['تم التقدم', null]
+}},
+        required: true
+      }]
+    });
+
     return res.status(200).json({ employmentInfos });
-  }
-    catch (err) {
+  } catch (err) {
     logAction({ level: "error", action: "getEmploymentInfos", status: "fail", message: err.message, userId, ip: req.ip });
     return res.status(500).json({ error: err.message });
   }
-}
+};
+
 export default { AddEmploymentInfo, CheckGraduateAppliedToJob,DeleteEmploymentInfo ,addEmploymentLogic,getEmploymentInfos};

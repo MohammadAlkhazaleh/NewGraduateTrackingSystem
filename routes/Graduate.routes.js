@@ -47,16 +47,23 @@ router.delete(
   "/:nationalId",
   authenticateToken,
   authorizeRoles(1),
-  validateBody.validateNationalId,
+  //validateBody.validateNationalId,
   ctrlGraduates.deleteGraduateAndUser
 );
 
+// router.patch(
+//   "/:nationalId",
+//   authenticateToken,
+//   authorizeRoles(1,2),
+//   validateBody_Patch.validateGraduatePatch,
+//   ctrlGraduates.updateGraduateAndUser
+// );
 router.patch(
-  "/:nationalId",
+  "/",
   authenticateToken,
   authorizeRoles(1,2),
   validateBody_Patch.validateGraduatePatch,
-  ctrlGraduates.updateGraduateAndUser
+  ctrlGraduates.updateGraduateAndUserForPatch
 );
 
 router.get(

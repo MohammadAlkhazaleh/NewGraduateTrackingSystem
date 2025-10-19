@@ -77,6 +77,7 @@ const User = sequelize.define("User", {
   beforeUpdate: async (user,options) => {
     if (user.changed('password') && !isBcryptHash(user.password)) {
       user.password = await bcrypt.hash(user.password, SALT_ROUNDS);
+      user.updateBy = options.updateBy;
     }
     user.createdBy =options.updateBy;
    trimStringFields(user);

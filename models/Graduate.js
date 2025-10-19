@@ -64,14 +64,14 @@ const Graduate = sequelize.define("Graduate", {
   paranoid: true,
    hooks :{
   beforeCreate: (graduate,options) => {
-      trimStringFields(job);
+      trimStringFields(graduate);
       graduate.createdBy =options.createdBy;
    },
-  beforeUpdate: (job,options) => {
-      trimStringFields(job);
+  beforeUpdate: (graduate,options) => {
+      trimStringFields(graduate);
       graduate.updatedBy =options.updatedBy;
    },
-   beforeDestroy: (job,options) => {
+   beforeDestroy: (graduate,options) => {
       graduate.deletedBy = options.deletedBy;
    }},
      indexes: [

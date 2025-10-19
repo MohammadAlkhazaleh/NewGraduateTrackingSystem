@@ -163,7 +163,7 @@ const getGraduateById = async (req, res) => {
       include: [
         {
           model: User,
-           attributes: ["firstName", "phoneNumber"]
+           attributes: ["firstName", "nationalId", "phoneNumber"]
         }
       ]
     });
@@ -269,6 +269,129 @@ console.log(createdBy);
   }
 };
 
+
+export const updateGraduateAndUserForPatch = async (req, res) => {
+  const t = await sequelize.transaction();
+  const updatedBy = req.user.id;
+  console.log(`updatedBy : ${updatedBy}`);
+
+  const {
+    firstName,
+    lastName,
+    phoneNumber,
+    password,
+    roleId,
+    batchNumber,
+    institute,
+    major,
+    birthDate,
+    region,
+    graduationDate,
+    status,
+    socialSecurityNumber,
+  } = req.body;
+
+  let user = null;
+  let graduate = null;
+
+  try {
+    // ابحث عن الـUser أولًا بناءً على الـnationalId
+    user = await User.findByPk(updatedBy);
+    if (!user) {
+      await t.rollback();
+      logAction({
+        level: "warn",
+        action: "UpdateGraduateAndUserForPatch",
+        status: "fail",
+        message: "User not found",
+        updatedBy,
+        ip: req.ip,
+        userId: null,
+        entityId: null,
+      });
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    // ابحث عن الـGraduate
+    graduate = await Graduate.findOne({
+      where: { userId: user.id },
+      transaction: t,
+    });
+    if (!graduate) {
+      await t.rollback();
+      logAction({
+        level: "warn",
+        action: "UpdateGraduateAndUserForPatch",
+        status: "fail",
+        message: "Graduate not found",
+        updatedBy,
+        ip: req.ip,
+        userId: user.id,
+        entityId: null,
+      });
+      return res.status(404).json({ error: "Graduate not found" });
+    }
+
+    // حدّث بيانات الـUser
+    await user.update(
+      { firstName, lastName, phoneNumber, password, roleId },
+      { transaction: t, updatedBy }
+    );
+
+    // حدّث بيانات الـGraduate
+    await graduate.update(
+      {
+        batchNumber,
+        institute,
+        major,
+        birthDate,
+        region,
+        graduationDate,
+        status,
+        socialSecurityNumber,
+      },
+      { transaction: t, updatedBy }
+    );
+
+    // نفّذ التحديثات معًا
+    await t.commit();
+
+    // سجل نجاح العملية
+    logAction({
+      level: "info",
+      action: "UpdateGraduateAndUserForPatch",
+      status: "success",
+      message: "Graduate and User updated successfully",
+      updatedBy,
+      ip: req.ip,
+      userId: user.id,
+      entityId: graduate.id,
+    });
+
+    return res.status(200).json({
+      message: "Graduate and User updated successfully",
+      user,
+      graduate,
+    });
+
+  } catch (error) {
+    await t.rollback();
+
+    // سجل الخطأ مع حماية من undefined
+    logAction({
+      level: "error",
+      action: "UpdateGraduateAndUserForPatch",
+      status: "fail",
+      message: error.message,
+      updatedBy,
+      ip: req.ip,
+      userId: user ? user.id : null,
+      entityId: graduate ? graduate.id : null,
+    });
+
+    return res.status(500).json({ error: error.message });
+  }
+};
 
 export const updateGraduateAndUser = async (req, res) => {
   const t = await sequelize.transaction();
@@ -451,6 +574,7 @@ export default {
   deleteGraduateAndUser,
   getGraduateByNationalId,
   createGraduateAndUser,
-  getGraduateById
+  getGraduateById,
+  updateGraduateAndUserForPatch
 
 };
