@@ -58,14 +58,20 @@ router.delete(
 //   validateBody_Patch.validateGraduatePatch,
 //   ctrlGraduates.updateGraduateAndUser
 // );
+// router.patch(
+//   "/",
+//   authenticateToken,
+//   authorizeRoles(1,2),
+//   validateBody_Patch.validateGraduatePatch,
+//   ctrlGraduates.updateGraduateAndUserForPatch
+// );
 router.patch(
-  "/",
+  "/test",
   authenticateToken,
   authorizeRoles(1,2),
   validateBody_Patch.validateGraduatePatch,
   ctrlGraduates.updateGraduateAndUserForPatch
 );
-
 router.get(
   "/me",
   authenticateToken,

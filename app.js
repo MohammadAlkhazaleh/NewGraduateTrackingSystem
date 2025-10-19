@@ -51,7 +51,7 @@ app.use("/auth", authRoutes);
 
 app.use("/users", userRoutes);
 
-app.use("/graduates",graduateRoutes)
+app.use("/graduates",graduateRoutes);
 
 app.use("/jobs",jobRoutes);
 
