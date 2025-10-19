@@ -4,6 +4,7 @@ import Job from "../models/Job.js";// تأكد من استدعاء instance من
 import { logAction } from "../utils/logger.js";
 import sequelize from "../db.js";
 import { Op } from "sequelize";
+
 // const AddEmploymentInfo = async (req, res) => {
 //   const  createdBy = req.user.id;
 //   const { StartDate, newJobId, OrderProgressStatus, EndDate } = req.body;
@@ -223,31 +224,51 @@ const DeleteEmploymentInfo = async (req, res) => {
 //   }
 // }
 
+
+
 const getEmploymentInfos = async (req, res) => {
   const userId = req.user.id;
   try {
-    // احصل على بيانات الـ graduate
     const graduate = await Graduate.findOne({ where: { userId: userId } });
     if (!graduate) {
-      logAction({ level: "warn", action: "getEmploymentInfos", status: "fail", message: "Graduate not found", userId, ip: req.ip });
+      logAction({
+        level: "warn",
+        action: "getEmploymentInfos",
+        status: "fail",
+        message: "Graduate not found",
+        userId,
+        ip: req.ip
+      });
       return res.status(404).json({ message: "Graduate not found." });
     }
 
-    // جلب كل الوظائف المرتبطة بـ EmploymentInfo للـ graduate
     const employmentInfos = await Job.findAll({
       attributes: ["title", "employer"],
-      include: [{
-        model: EmploymentInfo,
-        where: { graduateId: graduate.id, orderProgressStatus: {
-  [Op.in]: ['تم التقدم', null]
-}},
-        required: true
-      }]
+      include: [
+        {
+          model: EmploymentInfo,
+          where: {
+            graduateId: graduate.id,
+            [Op.or]: [
+              sequelize.literal(`orderProgressStatus COLLATE Arabic_CI_AI = N'تم التقدم'`),
+              { orderProgressStatus: null }
+            ]
+          },
+          required: true
+        }
+      ]
     });
 
     return res.status(200).json({ employmentInfos });
   } catch (err) {
-    logAction({ level: "error", action: "getEmploymentInfos", status: "fail", message: err.message, userId, ip: req.ip });
+    logAction({
+      level: "error",
+      action: "getEmploymentInfos",
+      status: "fail",
+      message: err.message,
+      userId,
+      ip: req.ip
+    });
     return res.status(500).json({ error: err.message });
   }
 };
