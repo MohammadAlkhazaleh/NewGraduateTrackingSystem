@@ -64,7 +64,7 @@ import { Op } from "sequelize";
 //   }
 // };
 const addEmploymentLogic = async (data, userId, ip, transaction) => {
-  const { StartDate, newJobId, OrderProgressStatus, EndDate } = data;
+  const { startDate, newJobId, orderProgressStatus, endDate } = data;
 
   const graduate = await Graduate.findOne({
     where: { userId: userId },
@@ -78,29 +78,30 @@ const addEmploymentLogic = async (data, userId, ip, transaction) => {
 
   // إنهاء العمل القديم إذا موجود
   const oldEmployment = await EmploymentInfo.findOne({
-    where: { GraduateId: graduate.id, OrderProgressStatus: "تم القبول" },
+    where: { graduateId: graduate.id, orderProgressStatus: "تم القبول" },
     transaction
   });
 
   if (oldEmployment) {
-    oldEmployment.EndDate = new Date();
-    oldEmployment.OrderProgressStatus = "تم إنهاء العمل";
+    oldEmployment.endDate = new Date();
+    oldEmployment.orderProgressStatus = "تم إنهاء العمل";
     await oldEmployment.save({ transaction });
   }
 
   // إنشاء سجل العمل الجديد
   const newEmployment = await EmploymentInfo.create(
     {
-      GraduateId: graduate.id,
-      StartDate,
-      JobId: job.id,
-      OrderProgressStatus,
-      EndDate
+      graduateId: graduate.id,
+      startDate,
+      jobId: job.id,
+      orderProgressStatus : orderProgressStatus || 'تم التقدم',
+      endDate
     },
     {
       transaction,
       hooksMessage: `EmploymentInfo added by user ${userId}`,
-      ip
+      ip,
+     userId
     }
   );
 

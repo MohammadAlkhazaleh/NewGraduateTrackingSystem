@@ -52,25 +52,25 @@ const EmploymentInfo = sequelize.define("EmploymentInfo", {
   paranoid: true,
   hooks: {
     beforeCreate: (employmentInfo,options) => {
-      createdBy = options.userId;
+      employmentInfo.createdBy = options.userId;
       trimStringFields(employmentInfo);
     },
     beforeUpdate: (employmentInfo,options) => {
       trimStringFields(employmentInfo);
-      updatedBy = options.userId;
+      employmentInfo.updatedBy = options.userId;
     },
     beforeDestroy: (options) => {
-      deletedBy = options.userId;
+      employmentInfo.deletedBy = options.userId;
     }
   }
 });
 async function trimStringFields(employmentInfo) {
-  if (employmentInfo.OrderProgressStatus) {
-    employmentInfo.OrderProgressStatus = employmentInfo.OrderProgressStatus.trim();
+  if (employmentInfo.orderProgressStatus) {
+    employmentInfo.OrderProgressStatus = employmentInfo.orderProgressStatus.trim();
   }
 }
     
-// ✅ إضافة الـ Hooks بشكل صحيح
+
 EmploymentInfo.afterCreate((employmentInfo, options) => {
   const message =
     options.hooksMessage ||
@@ -81,7 +81,7 @@ EmploymentInfo.afterCreate((employmentInfo, options) => {
     action: "Create EmploymentInfo",
     status: "success",
     message,
-    userId: employmentInfo.GraduateId,
+    userId: employmentInfo.graduateId,
     ip,
   });
 });
@@ -96,7 +96,7 @@ EmploymentInfo.afterUpdate((employmentInfo, options) => {
     action: "Update EmploymentInfo",
     status: "success",
     message,
-    userId: employmentInfo.GraduateId,
+    userId: employmentInfo.graduateId,
     ip,
   });
 });
@@ -112,7 +112,7 @@ EmploymentInfo.afterDestroy((employmentInfo, options) => {
     action: "Delete EmploymentInfo",
     status: "success",
     message,
-    userId: employmentInfo.GraduateId,
+    userId: employmentInfo.graduateId,
     ip,
   });
 });
