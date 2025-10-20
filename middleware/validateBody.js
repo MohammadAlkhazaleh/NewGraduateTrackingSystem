@@ -462,10 +462,10 @@ const combinedAddJob_EmpInfo_ForNotExistJobSchema = Joi.object({
     "دوام مرن",
     "عمل عن بعد"
   ).optional(),
-  StartDate: Joi.date().required(),
-  OrderProgressStatus: Joi.number().valid(2).required(),
-  EndDate: Joi.date().optional().allow(null),
-  comanyUrl: Joi.string().uri().optional().allow(""),
+  startDate: Joi.date().required(),
+  orderProgressStatus: Joi.number().valid(2).required(),
+  endDate: Joi.date().optional().allow(null),
+  companyUrl: Joi.string().uri().optional().allow(""),
 });
 export const validateCombinedAddJob_EmpInfo_ForNotExistJobSchemaData = (req, res, next) => {
   const { error } = combinedAddJob_EmpInfo_ForNotExistJobSchema.validate(req.body, { abortEarly: false });

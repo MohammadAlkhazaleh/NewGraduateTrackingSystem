@@ -525,16 +525,22 @@ const workForExistJob = async (req, res) => {
 
 // التقديم على وظيفة موجودة
 const applyForExistJob = async (req, res) => {
-   const userId =req.user.id;
-  const {jobId }= req.params;
+  const userId = req.user.id;
+  const { jobId } = req.params;
+  const ip = req.ip;
+
   try {
     const job = await getJobById(jobId);
     if (!job) return res.status(404).json({ message: "No job with this id." });
 
-    const isApplied = await ctrlEmploymentInfo.CheckGraduateAppliedToJob(userId, jobId,req.ip);
-    if (isApplied) return res.status(400).json({ message: "Graduate already applied to this job." });
+    const alreadyApplied = await ctrlEmploymentInfo.CheckGraduateAppliedToJob(userId, jobId, ip);
+    if (alreadyApplied) return res.status(400).json({ message: "Graduate already applied to this job." });
 
-    const EmpInfo = await ctrlEmploymentInfo.AddEmploymentInfo(req, res);
+    const newEmployment = await ctrlEmploymentInfo.addEmploymentLogic(
+      { newJobId: jobId ,startDate : Date.now , }, // يمكن إضافة startDate أو orderProgressStatus إذا أردت
+      userId,
+      ip
+    );
 
     logAction({
       level: "info",
@@ -545,17 +551,20 @@ const applyForExistJob = async (req, res) => {
       message: "Graduate applied to existing job"
     });
 
-    res.status(201).json({ EmpInfo });
+    return res.status(201).json({ newEmployment });
   } catch (err) {
     logAction({
       level: "error",
       action: "applyForExistJob",
       status: "fail",
-      message: err.message
+      message: err.message,
+      userId,
+      ip
     });
-    res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: err.message });
   }
 };
+
 const getCurrentJob = async(req,res)=>{
   const userId = req.user.id;
   try{
