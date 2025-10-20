@@ -526,12 +526,12 @@ const workForExistJob = async (req, res) => {
 // التقديم على وظيفة موجودة
 const applyForExistJob = async (req, res) => {
    const userId =req.user.id;
-  const { JobId } = req.body;
+  const {jobId }= req.params;
   try {
-    const job = await getJobById(JobId);
+    const job = await getJobById(jobId);
     if (!job) return res.status(404).json({ message: "No job with this id." });
 
-    const isApplied = await ctrlEmploymentInfo.CheckGraduateAppliedToJob(req, res);
+    const isApplied = await ctrlEmploymentInfo.CheckGraduateAppliedToJob(userId, jobId,req.ip);
     if (isApplied) return res.status(400).json({ message: "Graduate already applied to this job." });
 
     const EmpInfo = await ctrlEmploymentInfo.AddEmploymentInfo(req, res);
@@ -539,7 +539,7 @@ const applyForExistJob = async (req, res) => {
     logAction({
       level: "info",
       action: "applyForExistJob",
-      entityId: JobId,
+      entityId: jobId,
       userId,
       status: "success",
       message: "Graduate applied to existing job"

@@ -341,14 +341,14 @@ export const validateJobBody_ByUser = (req, res, next) => {
 
 // ================== Employment Info ==================
 const employmentInfoSchema = Joi.object({
-  JobId: Joi.number().required(),
-  OrderProgressStatus: Joi.number().valid(1).required(),
-  StartDate: Joi.date().optional().allow(null),
-  EndDate: Joi.date().optional().allow(null),
+  jobId: Joi.number().required(),
+  orderProgressStatus: Joi.number().valid(1).optional(),
+  startDate: Joi.date().optional().allow(null),
+  endDate: Joi.date().optional().allow(null),
 });
 
 export const validateEmploymentInfo_apply = (req, res, next) => {
-  const { error } = employmentInfoSchema.validate(req.body, { abortEarly: false });
+  const { error } = employmentInfoSchema.validate(req.params, { abortEarly: false });
   if (error) {
     const errors = error.details.map((d) => d.message);
     logAction({
@@ -379,10 +379,10 @@ export const validateEmploymentInfo_apply = (req, res, next) => {
 
 // ================== Employment Info Work Existing Job ==================
 const employmentInfoExistJobSchema = Joi.object({
-  StartDate: Joi.date().required(),
-  JobId: Joi.number().required(),
-  OrderProgressStatus: Joi.number().valid(2).required(),
-  EndDate: Joi.date().optional().allow(null),
+  startDate: Joi.date().required(),
+  jobId: Joi.number().required(),
+  orderProgressStatus: Joi.number().valid(2).required(),
+  endDate: Joi.date().optional().allow(null),
 });
 
 export const validateEmploymentInfo_workForExistJob = (req, res, next) => {

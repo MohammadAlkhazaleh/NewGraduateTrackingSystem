@@ -63,12 +63,15 @@ router.post(
 );
 
 router.post(
-  "/applyforExistJob",
+  "/applyforExistJob/:jobId",
   authenticateToken,
   authorizeRoles(1, 2),
   validateBody.validateEmploymentInfo_apply,
   ctrlJobs.applyForExistJob
 );
 
-router.get("/currentJob",authenticateToken,authorizeRoles(1,2),ctrlJobs.getCurrentJob);
+router.get("/currentJob",
+  authenticateToken,
+  authorizeRoles(1,2),
+  ctrlJobs.getCurrentJob);
 export default router;

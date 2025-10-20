@@ -142,32 +142,34 @@ const AddEmploymentInfo = async (req, res) => {
       .json({ message: "Error creating EmploymentInfo", error: err.message });
   }
 };
-const CheckGraduateAppliedToJob = async (req, res) => {
-  const userId  = req.user.id;
-  const { JobId } = req.body;
-
-  try {
-    const graduate = await Graduate.findOne({ where: { id: userId } });
-    if (!graduate) {
-      logAction({ level: "warn", action: "CheckGraduateAppliedToJob", status: "fail", message: "Graduate not found", userId, ip: req.ip });
-      return res.status(404).json({ message: "Graduate not found." });
-    }
-
-    const empInfo = await EmploymentInfo.findOne({
-      where: { GraduateId: graduate.id, JobId, OrderProgressStatus: "تم التقدم" }
+const CheckGraduateAppliedToJob = async (userId, jobId, ip) => {
+  const graduate = await Graduate.findOne({ where: { userId } });
+  if (!graduate) {
+    logAction({
+      level: "warn",
+      action: "CheckGraduateAppliedToJob",
+      status: "fail",
+      message: "Graduate not found",
+      userId,
+      ip
     });
-
-    if (empInfo) {
-      logAction({ level: "info", action: "CheckGraduateAppliedToJob", status: "success", message: "Application found", userId, ip: req.ip });
-      return res.status(200).json({ empInfo });
-    } else {
-      logAction({ level: "info", action: "CheckGraduateAppliedToJob", status: "fail", message: "No application found", userId, ip: req.ip });
-      return res.status(404).json({ message: "No application found for this job by the graduate." });
-    }
-  } catch (err) {
-    logAction({ level: "error", action: "CheckGraduateAppliedToJob", status: "fail", message: err.message, userId, ip: req.ip });
-    return res.status(500).json({ error: err.message });
+    return false; // أو throw new Error("Graduate not found");
   }
+
+  const empInfo = await EmploymentInfo.findOne({
+    where: { graduateId: graduate.id, jobId, orderProgressStatus: "تم التقدم" }
+  });
+
+  logAction({
+    level: "info",
+    action: "CheckGraduateAppliedToJob",
+    status: empInfo ? "success" : "fail",
+    message: empInfo ? "Application found" : "No application found",
+    userId,
+    ip
+  });
+
+  return empInfo ? true : false;
 };
 const DeleteEmploymentInfo = async (req, res) => {
   const { employmentInfoId } = req.params;
