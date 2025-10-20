@@ -49,8 +49,9 @@ const NumberOfEmployedPerBatchAtYourRegion = async (req, res) => {
 };
 
 const getJobCountsAtYourRegion = async (req, res) => {
+   const userId = req.user.id;
   try {
-    const userId = req.user.id;
+   
     const graduate = await Graduate.findOne({ where: { userId } });
     if (!graduate) {
       logAction({ level: "warn", action: "getJobCountsAtYourRegion", status: "fail", message: "Graduate not found", ip: req.ip, userAgent: req.headers["user-agent"], userId });

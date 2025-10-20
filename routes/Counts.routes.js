@@ -27,7 +27,11 @@ router.get(
   authorizeRoles(1, 2),
   ctrlCounts.NumberOfEmployedPerBatchAtYourRegion
 );
-
+router.get("/jobCountsForUserRegion",
+  authenticateToken,
+  authorizeRoles(1,2),
+  ctrlCounts.getJobCountsAtYourRegion
+);
 
 router.get(
   "/graduates/stats",
