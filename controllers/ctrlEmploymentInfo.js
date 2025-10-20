@@ -95,13 +95,14 @@ const addEmploymentLogic = async (data, userId, ip, transaction) => {
       startDate,
       jobId: job.id,
       orderProgressStatus : orderProgressStatus || 'تم التقدم',
-      endDate
+      endDate,
+      createdBy:userId
     },
     {
       transaction,
+      userId,
       hooksMessage: `EmploymentInfo added by user ${userId}`,
       ip,
-     userId
     }
   );
 

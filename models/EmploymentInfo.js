@@ -52,11 +52,12 @@ const EmploymentInfo = sequelize.define("EmploymentInfo", {
   paranoid: true,
   hooks: {
     beforeCreate: (employmentInfo,options) => {
-      employmentInfo.createdBy = options.userId;
+      employmentInfo.createdBy = employmentInfo.createdBy || options.userId;
       trimStringFields(employmentInfo);
     },
     beforeUpdate: (employmentInfo,options) => {
       trimStringFields(employmentInfo);
+      employmentInfo.updatedBy = employmentInfo.updatedBy ||options.userId;
       employmentInfo.updatedBy = options.userId;
     },
     beforeDestroy: (options) => {
