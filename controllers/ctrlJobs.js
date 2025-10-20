@@ -5,6 +5,7 @@ import ctrlEmploymentInfo from "./ctrlEmploymentInfo.js";
 import { logAction } from "../utils/logger.js";
 import sequelize from "../db.js";
 import { Op } from "sequelize";
+import EmploymentInfo from "../models/EmploymentInfo.js";
 
 // إضافة وظيفة جديدة
 // const AddJob = async (req, res) => {
@@ -407,7 +408,8 @@ const workForNotExistJob = async (req, res) => {
 
     const newJob = await createJobLogic(req.body, userId, t);
     req.body.newJobId = newJob.id;
-
+    req.body.orderProgressStatus = 'تم القبول';
+    req.body.startDate = Date.now;
     const newEmploymentInfo = await ctrlEmploymentInfo.addEmploymentLogic(req.body, userId, ip, t);
 
     await t.commit();
@@ -554,7 +556,42 @@ const applyForExistJob = async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 };
-
+const getCurrentJob = async(req,res)=>{
+  const userId = req.user.id;
+  try{
+    const graduate  = await Graduate.findOne({where : {userId : userId}});
+    if(!graduate){
+      logAction({
+        level: "warn",
+        action: "getCurrentJob",
+        userId,
+        status: "fail",
+        message: "No graduate associated with this user"
+      });
+      return res.status(404).json({ message: "No graduate associated with this user." });
+    }
+    const jobs = await  EmploymentInfo.findOne({where :{graduateId : graduate.id ,orderProgressStatus : 'تم القبول' ,}});
+    if(!jobs){
+      logAction({
+        level: "warn",
+        action: "getCurrentJob",
+        userId,
+        status: "fail",
+        message: "No active job found for this graduate"
+      });
+      return res.status(400).json({ message: "No active job found for this graduate" });
+    }
+    res.status(200).json(jobs);
+  }catch(err){
+ logAction({
+      level: "error",
+      action: "getCurrentJob",
+      status: "fail",
+      message: err.message
+    });
+    res.status(500).json({ error: err.message });
+  }
+}
 export default {
   AddJob,
   GetJobs,
@@ -563,5 +600,6 @@ export default {
   DeleteJob,
   workForNotExistJob,
   workForExistJob,
-  applyForExistJob
+  applyForExistJob,
+  getCurrentJob
 };

@@ -70,4 +70,5 @@ router.post(
   ctrlJobs.applyForExistJob
 );
 
+router.get("/currentJob",authenticateToken,authorizeRoles(1,2),ctrlJobs.getCurrentJob);
 export default router;

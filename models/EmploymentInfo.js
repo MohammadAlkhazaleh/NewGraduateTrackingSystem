@@ -58,7 +58,6 @@ const EmploymentInfo = sequelize.define("EmploymentInfo", {
     beforeUpdate: (employmentInfo,options) => {
       trimStringFields(employmentInfo);
       employmentInfo.updatedBy = employmentInfo.updatedBy ||options.userId;
-      employmentInfo.updatedBy = options.userId;
     },
     beforeDestroy: (options) => {
       employmentInfo.deletedBy = options.userId;
