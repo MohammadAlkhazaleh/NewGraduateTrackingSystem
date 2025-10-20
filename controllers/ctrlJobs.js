@@ -409,7 +409,7 @@ const workForNotExistJob = async (req, res) => {
     const newJob = await createJobLogic(req.body, userId, t);
     req.body.newJobId = newJob.id;
     req.body.orderProgressStatus = 'تم القبول';
-    req.body.startDate = Date.now;
+    req.body.startDate = new Date();
     const newEmploymentInfo = await ctrlEmploymentInfo.addEmploymentLogic(req.body, userId, ip, t);
 
     await t.commit();
