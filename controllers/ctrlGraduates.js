@@ -392,11 +392,11 @@ export const updateGraduateAndUserForPatch = async (req, res) => {
     return res.status(500).json({ error: error.message });
   }
 };
-
 export const updateGraduateAndUser = async (req, res) => {
   const t = await sequelize.transaction();
   const updatedBy = req.user.id;
-  const { nationalId } = req.params;
+  const { graduateId } = req.params; // الآن نستخدم graduateId بدل nationalId
+  const ip = req.ip;
 
   const {
     firstName,
@@ -415,27 +415,8 @@ export const updateGraduateAndUser = async (req, res) => {
   } = req.body;
 
   try {
-    // ابحث عن الـUser أولًا بناءً على الـnationalId
-    const user = await User.findOne({ where: { nationalId }, transaction: t });
-
-    if (!user) {
-      await t.rollback();
-      logAction({
-        level: "warn",
-        action: "UpdateGraduateAndUser",
-        status: "fail",
-        message: "User not found",
-        updatedBy,
-        ip: req.ip,
-      });
-      return res.status(404).json({ error: "User not found" });
-    }
-
-    // ابحث عن الـGraduate المرتبط بهذا المستخدم
-    const graduate = await Graduate.findOne({
-      where: { userId: user.id },
-      transaction: t,
-    });
+    // ابحث عن الـGraduate أولًا باستخدام graduateId
+    const graduate = await Graduate.findByPk(graduateId, { transaction: t });
 
     if (!graduate) {
       await t.rollback();
@@ -445,9 +426,25 @@ export const updateGraduateAndUser = async (req, res) => {
         status: "fail",
         message: "Graduate not found",
         updatedBy,
-        ip: req.ip,
+        ip,
       });
       return res.status(404).json({ error: "Graduate not found" });
+    }
+
+    // ابحث عن الـUser المرتبط بالـGraduate
+    const user = await User.findByPk(graduate.userId, { transaction: t });
+
+    if (!user) {
+      await t.rollback();
+      logAction({
+        level: "warn",
+        action: "UpdateGraduateAndUser",
+        status: "fail",
+        message: "User not found for this graduate",
+        updatedBy,
+        ip,
+      });
+      return res.status(404).json({ error: "User not found for this graduate" });
     }
 
     // حدّث بيانات الـUser
@@ -459,7 +456,7 @@ export const updateGraduateAndUser = async (req, res) => {
         password,
         roleId,
       },
-      { transaction: t, updatedBy }
+      { transaction: t }
     );
 
     // حدّث بيانات الـGraduate
@@ -474,10 +471,10 @@ export const updateGraduateAndUser = async (req, res) => {
         status,
         socialSecurityNumber,
       },
-      { transaction: t, updatedBy }
+      { transaction: t }
     );
 
-    // نفّذ التحديثات معًا
+    // تنفيذ المعاملة
     await t.commit();
 
     logAction({
@@ -486,10 +483,10 @@ export const updateGraduateAndUser = async (req, res) => {
       status: "success",
       message: "Graduate and User updated successfully",
       updatedBy,
-      ip: req.ip,
+      ip,
     });
 
-    res.status(200).json({
+    return res.status(200).json({
       message: "Graduate and User updated successfully",
       user,
       graduate,
@@ -502,11 +499,12 @@ export const updateGraduateAndUser = async (req, res) => {
       status: "fail",
       message: error.message,
       updatedBy,
-      ip: req.ip,
+      ip,
     });
-    res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: error.message });
   }
 };
+
 
 
 export const deleteGraduateAndUser = async (req, res) => {

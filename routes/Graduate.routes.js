@@ -29,7 +29,7 @@ router.post(
   ctrlGraduates.createGraduateAndUser
 );
 router.put(
-  "/:nationalId",
+  "/:graduateId",
   authenticateToken,
   authorizeRoles(1),
   // validateBody.validateGraduateBody,
