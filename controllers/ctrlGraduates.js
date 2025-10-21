@@ -512,11 +512,11 @@ export const updateGraduateAndUser = async (req, res) => {
 export const deleteGraduateAndUser = async (req, res) => {
   const t = await sequelize.transaction();
   const deletedBy = req.user.id;
-  const { nationalId } = req.params;
+  const { graduateId } = req.params;
 
   try {
     // البحث عن الـGraduate
-    const graduate = await Graduate.findOne({ where: { nationalId }, transaction: t });
+    const graduate = await Graduate.findByPk(graduateId,{ transaction: t });
     if (!graduate) {
       await t.rollback();
       logAction({

@@ -44,7 +44,7 @@ router.put(
 //   ctrlGraduates.DeleteGraduate
 // );
 router.delete(
-  "/:nationalId",
+  "/:graduateId",
   authenticateToken,
   authorizeRoles(1),
   //validateBody.validateNationalId,
