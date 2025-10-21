@@ -595,17 +595,8 @@ const getCurrentJob = async (req, res) => {
       return res.status(404).json({ message: "No accepted job found for this user." });
     }
 
-    // نرجع فقط بيانات الوظيفة
-    const job = empInfo.Job;
-    logAction({
-      level: "info",
-      action: "getCurrentJob",
-      userId,
-      status: "success",
-      message: "Current job retrieved successfully",
-    });
-
-    return res.status(200).json(job);
+  
+    return res.status(200).json(empInfo);
   } catch (err) {
     logAction({
       level: "error",
