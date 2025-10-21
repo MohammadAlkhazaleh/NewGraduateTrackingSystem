@@ -395,7 +395,7 @@ export const updateGraduateAndUserForPatch = async (req, res) => {
 export const updateGraduateAndUser = async (req, res) => {
   const t = await sequelize.transaction();
   const updatedBy = req.user.id;
-  const { graduateId } = req.params; // الآن نستخدم graduateId بدل nationalId
+  const { graduateId } = req.params; // استرجعنا graduateId
   const ip = req.ip;
 
   const {
@@ -417,7 +417,6 @@ export const updateGraduateAndUser = async (req, res) => {
   try {
     // ابحث عن الـGraduate أولًا باستخدام graduateId
     const graduate = await Graduate.findByPk(graduateId, { transaction: t });
-
     if (!graduate) {
       await t.rollback();
       logAction({
@@ -433,7 +432,6 @@ export const updateGraduateAndUser = async (req, res) => {
 
     // ابحث عن الـUser المرتبط بالـGraduate
     const user = await User.findByPk(graduate.userId, { transaction: t });
-
     if (!user) {
       await t.rollback();
       logAction({
@@ -449,13 +447,7 @@ export const updateGraduateAndUser = async (req, res) => {
 
     // حدّث بيانات الـUser
     await user.update(
-      {
-        firstName,
-        lastName,
-        phoneNumber,
-        password,
-        roleId,
-      },
+      { firstName, lastName, phoneNumber, password, roleId },
       { transaction: t }
     );
 
@@ -474,7 +466,6 @@ export const updateGraduateAndUser = async (req, res) => {
       { transaction: t }
     );
 
-    // تنفيذ المعاملة
     await t.commit();
 
     logAction({
@@ -486,11 +477,7 @@ export const updateGraduateAndUser = async (req, res) => {
       ip,
     });
 
-    return res.status(200).json({
-      message: "Graduate and User updated successfully",
-      user,
-      graduate,
-    });
+    return res.status(200).json({ message: "Graduate and User updated successfully", user, graduate });
   } catch (error) {
     await t.rollback();
     logAction({
@@ -504,7 +491,6 @@ export const updateGraduateAndUser = async (req, res) => {
     return res.status(500).json({ error: error.message });
   }
 };
-
 
 
 export const deleteGraduateAndUser = async (req, res) => {
