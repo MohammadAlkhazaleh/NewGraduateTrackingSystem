@@ -568,55 +568,35 @@ const applyForExistJob = async (req, res) => {
 const getCurrentJob = async (req, res) => {
   const userId = req.user.id;
   try {
-    // نجلب الـ Graduate المرتبط بالمستخدم مع معلومات التوظيف والوظيفة نفسها
-    const graduate = await Graduate.findOne({
-      where: { userId },
+    // نجيب الوظيفة الحالية المرتبطة بالمستخدم مباشرة عبر include
+    const empInfo = await EmploymentInfo.findOne({
+      where: { orderProgressStatus: "تم القبول" },
       include: [
         {
-          model: EmploymentInfo,
-          where: { orderProgressStatus: "تم القبول" },
-          required: false, // لو ما فيه وظيفة مقبولة ما يفشل الاستعلام
-          include: [
-            {
-              model: Job,
-              attributes: ["title", "employer", "salary", "jobType"],
-            },
-          ],
+          model: Graduate,
+          where: { userId },
+          attributes: [], // ما بدنا أي بيانات من Graduate
+        },
+        {
+          model: Job,
+          attributes: ["title", "employer", "salary", "jobType"],
         },
       ],
     });
 
-    if (!graduate) {
+    if (!empInfo) {
       logAction({
         level: "warn",
         action: "getCurrentJob",
         userId,
         status: "fail",
-        message: "No graduate associated with this user",
+        message: "No accepted job found for this user",
       });
-      return res.status(404).json({ message: "No graduate associated with this user." });
+      return res.status(404).json({ message: "No accepted job found for this user." });
     }
 
-    // لو ما في أي وظيفة مقبولة
-    if (!graduate.EmploymentInfos || graduate.EmploymentInfos.length === 0) {
-      logAction({
-        level: "warn",
-        action: "getCurrentJob",
-        userId,
-        status: "fail",
-        message: "No accepted job found for this graduate",
-      });
-      return res.status(404).json({ message: "No accepted job found for this graduate." });
-    }
-
-    // نحصل على أول وظيفة مقبولة (عادة واحدة فقط)
-    const empInfo = graduate.EmploymentInfos[0];
-    const result = {
-      graduateId: graduate.id,
-      graduateName: `${graduate.firstName} ${graduate.lastName}`,
-      ...empInfo.toJSON(),
-    };
-
+    // نرجع فقط بيانات الوظيفة
+    const job = empInfo.Job;
     logAction({
       level: "info",
       action: "getCurrentJob",
@@ -625,7 +605,7 @@ const getCurrentJob = async (req, res) => {
       message: "Current job retrieved successfully",
     });
 
-    return res.status(200).json(result);
+    return res.status(200).json(job);
   } catch (err) {
     logAction({
       level: "error",
