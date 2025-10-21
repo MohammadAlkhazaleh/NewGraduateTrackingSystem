@@ -119,20 +119,20 @@ const AddJob = async (req, res) => {
 const GetJobs = async (req, res) => {
   
   try {
-    const jobs = await Job.findAll();
-//     const jobs = await Job.findAll({
-//       where: {
-//   status: { [Op.in]: ["مفعلة", null] },
-//   deletedAt: null
-// },
-//       include: {
-//         model: User,
-//         where: { roleId: 1 },
-//         attributes: [],
-//         required: true, 
+    // const jobs = await Job.findAll();
+    const jobs = await Job.findAll({
+      where: {
+  status: { [Op.in]: ["مفتوحة", null] },
+  deletedAt: null
+},
+      include: {
+        model: User,
+        where: { roleId: 1 },
+        attributes: [],
+        required: true, 
 
-//       }
-//     });
+      }
+    });
 //     const jobs1 = await Job.findAll({
 //   include: [{
 //     model: User,
