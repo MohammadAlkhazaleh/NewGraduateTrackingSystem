@@ -571,6 +571,7 @@ const getCurrentJob = async (req, res) => {
     // نجيب الوظيفة الحالية المرتبطة بالمستخدم مباشرة عبر include
     const empInfo = await EmploymentInfo.findOne({
       where: { orderProgressStatus: "تم القبول" },
+      attributes: ["startDate"], 
       include: [
         {
           model: Graduate,
