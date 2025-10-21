@@ -1,8 +1,8 @@
 import Graduate from "../models/Graduate.js";
-import Job from "../models/Job.js"; // تأكد من استدعاء Job
+import User from "../models/User.js" // تأكد من استدعاء Job
 import { Op } from "sequelize";
 import { logAction } from "../utils/logger.js";
-
+import Job from "../models/Job.js"
 const getGraduateStats = async (req, res) => {
   try {
     const totalGraduates = await Graduate.count();
@@ -70,8 +70,24 @@ const getJobCountsAtYourRegion = async (req, res) => {
       return res.status(400).json({ message: "User region not mapped or empty" });
     }
 
-    const TotalJobs = await Job.count({ where: { location: { [Op.in]: mappedRegion } } });
-
+    // const TotalJobs = await Job.count({ where: { location: { [Op.in]: mappedRegion } } });
+      const TotalJobs = await Job.count({
+  where: {
+    location: { [Op.in]: mappedRegion },
+    deletedAt: null,
+    [Op.or]: [
+      { status: "مفتوحة" },
+      { status: null }
+    ]
+  },
+  include: [
+    {
+      model: User,
+      attributes: [], // ما بدنا بيانات المستخدم، بس بدنا نتحقق من الدور
+      where: { roleId: 1 } // فقط المستخدمين اللي roleId تبعهم = 1
+    }
+  ]
+});
     logAction({ level: "info", action: "getJobCountsAtYourRegion", status: "success", message: `Total jobs: ${TotalJobs}`, ip: req.ip, userAgent: req.headers["user-agent"], userId });
 
     res.status(200).json(TotalJobs);
