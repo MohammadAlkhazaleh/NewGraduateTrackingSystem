@@ -395,7 +395,7 @@ export const updateGraduateAndUserForPatch = async (req, res) => {
 export const updateGraduateAndUser = async (req, res) => {
   const t = await sequelize.transaction();
   const updatedBy = req.user.id;
-  const { graduateId } = req.params; // استرجعنا graduateId
+  const { nationalId } = req.params; // نستخدم nationalId بدلاً من graduateId
   const ip = req.ip;
 
   const {
@@ -415,8 +415,8 @@ export const updateGraduateAndUser = async (req, res) => {
   } = req.body;
 
   try {
-    // ابحث عن الـGraduate أولًا باستخدام graduateId
-    const graduate = await Graduate.findByPk(graduateId, { transaction: t });
+    // ابحث عن الـGraduate باستخدام nationalId
+    const graduate = await Graduate.findOne({ where: { nationalId }, transaction: t });
     if (!graduate) {
       await t.rollback();
       logAction({
@@ -477,7 +477,11 @@ export const updateGraduateAndUser = async (req, res) => {
       ip,
     });
 
-    return res.status(200).json({ message: "Graduate and User updated successfully", user, graduate });
+    return res.status(200).json({
+      message: "Graduate and User updated successfully",
+      user,
+      graduate,
+    });
   } catch (error) {
     await t.rollback();
     logAction({
