@@ -29,7 +29,7 @@ router.post(
   ctrlGraduates.createGraduateAndUser
 );
 router.put(
-  "/:graduateId",
+  "/:nationalId",
   authenticateToken,
   authorizeRoles(1),
   // validateBody.validateGraduateBody,
@@ -44,7 +44,7 @@ router.put(
 //   ctrlGraduates.DeleteGraduate
 // );
 router.delete(
-  "/:graduateId",
+  "/:nationalId",
   authenticateToken,
   authorizeRoles(1),
   //validateBody.validateNationalId,
