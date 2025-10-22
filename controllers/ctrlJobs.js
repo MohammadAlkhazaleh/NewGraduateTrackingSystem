@@ -116,61 +116,116 @@ const AddJob = async (req, res) => {
 };
 
 // استرجاع كل الوظائف
-const GetJobs = async (req, res) => {
-  
+import { Op } from "sequelize";
+import { Job, User, Graduate } from "../models/index.js";
+import { logAction } from "../utils/logger.js";
+
+export const GetJobs = async (req, res) => {
+  const userId = req.user.id;
+
   try {
-    // const jobs = await Job.findAll();
-    const jobs = await Job.findAll({
-      where: {
-  status: { [Op.in]: ["مفتوحة", null] },
-  deletedAt: null
-},
-      include: {
-        model: User,
-        where: { roleId: 1 },
-        attributes: [],
-        required: true, 
+    const user = await User.findByPk(userId);
+    if (!user) {
+      logAction({
+        level: "warn",
+        action: "getJobs",
+        status: "fail",
+        message: "User not found",
+        ip: req.ip,
+        userAgent: req.headers["user-agent"],
+        userId,
+      });
+      return res.status(404).json({ message: "User not found" });
+    }
 
+    let jobs;
+
+    // 🟩 الحالة الأولى: المستخدم roleId = 1 (أدمن أو صاحب شركة)
+    if (user.roleId === 1) {
+      jobs = await Job.findAll({
+        where: {
+          status: { [Op.in]: ["مفتوحة", null] },
+          deletedAt: null,
+        },
+        include: {
+          model: User,
+          where: { roleId: 1 },
+          attributes: [],
+          required: true,
+        },
+      });
+    }
+
+    // 🟦 الحالة الثانية: المستخدم roleId = 2 (خريج)
+    else if (user.roleId === 2) {
+      const graduate = await Graduate.findOne({ where: { userId } });
+      if (!graduate) {
+        logAction({
+          level: "warn",
+          action: "getJobs",
+          status: "fail",
+          message: "Graduate not found",
+          ip: req.ip,
+          userAgent: req.headers["user-agent"],
+          userId,
+        });
+        return res.status(404).json({ message: "Graduate not found" });
       }
-    });
-//     const jobs1 = await Job.findAll({
-//   include: [{
-//     model: User,
-//     attributes: [],
-//     where: { roleId: 1 },
-//     required: true
-//   }]
-// });
 
-// هذه تكلفنا استعلام واحد فقط ولا يمكن حقن فيه بيانات 
-// const role = parseInt(1, 10); // تحقق نوعي
-// const jobs = await sequelize.query(
-//   `SELECT * FROM "Jobs" WHERE "UserId" IN (
-//      SELECT id FROM "Users" WHERE "roleId" = :role
-//    )`,
-//   { replacements: { role }, type: sequelize.QueryTypes.SELECT }
-// );
+      // 🗺️ هنا نطبق نفس الـ mapping الذي استخدمته سابقًا
+      const north = ["اربد", "عجلون", "جرش", "المفرق"];
+      const central = ["عمان", "الزرقاء", "البلقاء", "مادبا"];
+      const south = ["الكرك", "الطفيلة", "معان", "العقبة"];
+      const regionMapping = {
+        شمال: north,
+        الشمال: north,
+        وسط: central,
+        الوسط: central,
+        جنوب: south,
+        الجنوب: south,
+      };
 
+      const userRegion = String(graduate.region || "").trim();
+      const mappedRegion = regionMapping[userRegion];
 
-///هذه الطريقه مناسبة جدا اذا عدد المستخدمين قليل ///
-// ولكنها تكلفنا 3 استعلامات 
+      if (!mappedRegion || mappedRegion.length === 0) {
+        logAction({
+          level: "warn",
+          action: "getJobs",
+          status: "fail",
+          message: "User region not mapped or empty",
+          ip: req.ip,
+          userAgent: req.headers["user-agent"],
+          userId,
+        });
+        return res
+          .status(400)
+          .json({ message: "User region not mapped or empty" });
+      }
 
-// const users = await User.findAll({
-//   where: { roleId: 1 },
-//   attributes: ['id']
-// });
-
-// const userIds = users.map(u => u.id);
-
-// const jobs = await Job.findAll({
-//   where: { UserId: userIds }
-// });
+      // 🔍 إحضار الوظائف من نفس المنطقة فقط
+      jobs = await Job.findAll({
+        where: {
+          location: { [Op.in]: mappedRegion },
+          status: { [Op.in]: ["مفتوحة", null] },
+          deletedAt: null,
+        },
+        include: {
+          model: User,
+          where: { roleId: 1 },
+          attributes: [],
+          required: true,
+        },
+      });
+    }
 
     logAction({
       level: "info",
       action: "getJobs",
       status: "success",
-      message: "Fetched all jobs"
+      message: "Fetched jobs successfully",
+      userId,
+      ip: req.ip,
     });
 
     res.status(200).json(jobs);
@@ -179,11 +234,15 @@ const GetJobs = async (req, res) => {
       level: "error",
       action: "getJobs",
       status: "fail",
-      message: err.message
+      message: err.message,
+      ip: req.ip,
+      userAgent: req.headers["user-agent"],
+      userId,
     });
     res.status(500).json({ error: err.message });
   }
 };
+
 
 // الحصول على وظيفة بالمعرف (دون Response)
 const getJobById = async (req,res) => {
