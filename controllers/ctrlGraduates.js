@@ -163,7 +163,7 @@ const getGraduateById = async (req, res) => {
         "batchNumber",
         "institute",
         "major",
-        "birthDate",
+        "birthDate", // نحتاجه فقط للحساب، سنحذفه لاحقاً
         "region",
         "graduationDate",
         "status",
@@ -189,6 +189,7 @@ const getGraduateById = async (req, res) => {
       return res.status(404).json({ message: "Graduate not found." });
     }
 
+    // 🧮 حساب العمر
     let age = null;
     if (graduate.birthDate) {
       const birthDate = new Date(graduate.birthDate);
@@ -201,8 +202,11 @@ const getGraduateById = async (req, res) => {
         age--;
       }
     }
+
+    // 🔁 تحويل الكائن إلى JSON وإضافة العمر فقط
     const graduateData = graduate.toJSON();
-    graduateData.age = age;
+    delete graduateData.birthDate; // 🚫 إزالة تاريخ الميلاد
+    graduateData.age = age;        // ✅ إضافة العمر
 
     logAction({
       level: "info",
@@ -227,6 +231,7 @@ const getGraduateById = async (req, res) => {
     return res.status(500).json({ error: err.message });
   }
 };
+
 
 export const createGraduateAndUser = async (req, res) => {
   const t = await sequelize.transaction();
