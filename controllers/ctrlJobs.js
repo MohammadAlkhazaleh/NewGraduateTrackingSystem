@@ -115,10 +115,6 @@ const AddJob = async (req, res) => {
   }
 };
 
-// استرجاع كل الوظائف
-import { Op } from "sequelize";
-import { Job, User, Graduate } from "../models/index.js";
-import { logAction } from "../utils/logger.js";
 
 export const GetJobs = async (req, res) => {
   const userId = req.user.id;
@@ -140,7 +136,7 @@ export const GetJobs = async (req, res) => {
 
     let jobs;
 
-    // 🟩 الحالة الأولى: المستخدم roleId = 1 (أدمن أو صاحب شركة)
+    
     if (user.roleId === 1) {
       jobs = await Job.findAll({
         where: {
@@ -172,7 +168,7 @@ export const GetJobs = async (req, res) => {
         return res.status(404).json({ message: "Graduate not found" });
       }
 
-      // 🗺️ هنا نطبق نفس الـ mapping الذي استخدمته سابقًا
+  
       const north = ["اربد", "عجلون", "جرش", "المفرق"];
       const central = ["عمان", "الزرقاء", "البلقاء", "مادبا"];
       const south = ["الكرك", "الطفيلة", "معان", "العقبة"];
