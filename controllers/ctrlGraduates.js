@@ -154,29 +154,78 @@ const getGraduateByNationalId = async (req, res) => {
   } 
 };
 const getGraduateById = async (req, res) => {
-  const  userId  = req.user.id;
-  
+  const userId = req.user.id;
+
   try {
-    const graduate = await Graduate.findOne({where: { userId: userId },
+    const graduate = await Graduate.findOne({
+      where: { userId },
       attributes: [
-        "batchNumber","institute","major","birthDate","region","graduationDate","status","socialSecurityNumber"],
+        "batchNumber",
+        "institute",
+        "major",
+        "birthDate",
+        "region",
+        "graduationDate",
+        "status",
+        "socialSecurityNumber"
+      ],
       include: [
         {
           model: User,
-           attributes: ["firstName", "nationalId", "phoneNumber"]
+          attributes: ["firstName", "nationalId", "phoneNumber"]
         }
       ]
     });
+
     if (!graduate) {
-      logAction({ level: "warn", action: "getGraduateById", status: "fail", message: "Graduate not found", userId, ip: req.ip });
+      logAction({
+        level: "warn",
+        action: "getGraduateById",
+        status: "fail",
+        message: "Graduate not found",
+        userId,
+        ip: req.ip
+      });
       return res.status(404).json({ message: "Graduate not found." });
     }
-    logAction({ level: "info", action: "getGraduateById", status: "success", message: "Graduate fetched", userId, ip: req.ip });
-    return res.status(200).json({ graduate });
+
+    let age = null;
+    if (graduate.birthDate) {
+      const birthDate = new Date(graduate.birthDate);
+      const today = new Date();
+      age = today.getFullYear() - birthDate.getFullYear();
+
+      const monthDiff = today.getMonth() - birthDate.getMonth();
+      const dayDiff = today.getDate() - birthDate.getDate();
+      if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
+        age--;
+      }
+    }
+    const graduateData = graduate.toJSON();
+    graduateData.age = age;
+
+    logAction({
+      level: "info",
+      action: "getGraduateById",
+      status: "success",
+      message: "Graduate fetched successfully",
+      userId,
+      ip: req.ip
+    });
+
+    return res.status(200).json({ graduate: graduateData });
+
   } catch (err) {
-    logAction({ level: "error", action: "getGraduateById", status: "fail", message: err.message, userId, ip: req.ip });
+    logAction({
+      level: "error",
+      action: "getGraduateById",
+      status: "fail",
+      message: err.message,
+      userId,
+      ip: req.ip
+    });
     return res.status(500).json({ error: err.message });
-  } 
+  }
 };
 
 export const createGraduateAndUser = async (req, res) => {
