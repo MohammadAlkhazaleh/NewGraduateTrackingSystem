@@ -475,11 +475,11 @@ const workForNotExistJob = async (req, res) => {
 const workForExistJob = async (req, res) => {
   const userId = req.user.id;
   const ip = req.ip;
-  const { JobId } = req.body;
+  const { jobId } = req.body;
   const t = await sequelize.transaction();
 
   try {
-    const job = await Job.findByPk(JobId, { transaction: t });
+    const job = await Job.findByPk(jobId, { transaction: t });
     if (!job) {
       await t.rollback();
       return res.status(404).json({ message: "No job with this id." });
@@ -487,7 +487,7 @@ const workForExistJob = async (req, res) => {
 
     // تحقّق إن الخريج قدّم فعلاً للوظيفة
     const isApplied = await EmploymentInfo.findOne({
-      where: { GraduateId: userId, JobId, OrderProgressStatus: "تم القبول" },
+      where: { GraduateId: userId, jobId, OrderProgressStatus: "تم القبول" },
       transaction: t
     });
 
@@ -504,7 +504,7 @@ const workForExistJob = async (req, res) => {
     logAction({
       level: "info",
       action: "workForExistJob",
-      entityId: JobId,
+      entityId: jobId,
       userId,
       status: "success",
       message: "Graduate assigned to existing job"
