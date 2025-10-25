@@ -350,32 +350,13 @@ const employmentInfoSchema = Joi.object({
 });
 
 export const validateEmploymentInfo_apply = (req, res, next) => {
-  // دمج params مع body حتى لو أحدهم ناقص
+  // ندمج البيانات القادمة من params و body
   const dataToValidate = { ...req.params, ...req.body };
   const { error } = employmentInfoSchema.validate(dataToValidate, { abortEarly: false });
   if (error) {
     const errors = error.details.map((d) => d.message);
-    logAction({
-      level: "warn",
-      action: "validateEmploymentInfo_apply",
-      status: "fail",
-      message: "Validation failed",
-      meta: { errors },
-      ip: req.ip,
-      userAgent: req.headers["user-agent"],
-      userId: req.user?.id,
-    });
     return res.status(400).json({ errors });
   }
-  logAction({
-    level: "info",
-    action: "validateEmploymentInfo_apply",
-    status: "success",
-    message: "Validation passed",
-    ip: req.ip,
-    userAgent: req.headers["user-agent"],
-    userId: req.user?.id,
-  });
   next();
 };
 // ================== Employment Info Work Existing Job ==================
