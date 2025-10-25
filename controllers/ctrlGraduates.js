@@ -470,7 +470,7 @@ export const updateGraduateAndUser = async (req, res) => {
 
   try {
     // ابحث عن الـ User باستخدام nationalId
-    const user = await User.findOne({ where: { nationalId }, transaction: t });
+    const user = await User.findOne({ where: {nationalId : nationalId }, transaction: t });
     if (!user) {
       await t.rollback();
       logAction({
