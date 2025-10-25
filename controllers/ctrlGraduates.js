@@ -554,36 +554,46 @@ export const updateGraduateAndUser = async (req, res) => {
 export const deleteGraduateAndUser = async (req, res) => {
   const t = await sequelize.transaction();
   const deletedBy = req.user.id;
-  const { graduateId } = req.params; // استعمل graduateId بدل nationalId
+  const { nationalId } = req.params; // nationalId بدل graduateId
+  const ip = req.ip;
 
   try {
-    // البحث عن الـGraduate
-    const graduate = await Graduate.findByPk(graduateId, { transaction: t });
+    // البحث عن الـUser باستخدام nationalId
+    const user = await User.findOne({ where: { nationalId }, transaction: t });
+    if (!user) {
+      await t.rollback();
+      logAction({
+        level: "warn",
+        action: "deleteGraduateAndUser",
+        status: "fail",
+        message: "User not found with this nationalId",
+        deletedBy,
+        ip,
+      });
+      return res.status(404).json({ error: "User not found with this nationalId" });
+    }
+
+    // البحث عن الـGraduate المرتبط بهذا الـUser
+    const graduate = await Graduate.findOne({ where: { userId: user.id }, transaction: t });
     if (!graduate) {
       await t.rollback();
       logAction({
         level: "warn",
         action: "deleteGraduateAndUser",
         status: "fail",
-        message: "Graduate not found",
+        message: "Graduate not found for this user",
         deletedBy,
-        ip: req.ip,
+        ip,
       });
-      return res.status(404).json({ error: "Graduate not found" });
+      return res.status(404).json({ error: "Graduate not found for this user" });
     }
 
-    const userId = graduate.userId;
-
-    // إذا عندك حقل deletedBy
+    // إذا عندك حقل deletedBy (اختياري)
     await graduate.update({ deletedBy }, { transaction: t });
     await graduate.destroy({ transaction: t });
 
-    // حذف الـUser المرتبط
-    const user = await User.findByPk(userId, { transaction: t });
-    if (user) {
-      await user.update({ deletedBy }, { transaction: t });
-      await user.destroy({ transaction: t });
-    }
+    await user.update({ deletedBy }, { transaction: t });
+    await user.destroy({ transaction: t });
 
     await t.commit();
 
@@ -593,10 +603,12 @@ export const deleteGraduateAndUser = async (req, res) => {
       status: "success",
       message: "Graduate and User deleted successfully",
       deletedBy,
-      ip: req.ip,
+      ip,
     });
 
-    return res.status(200).json({ message: "Graduate and User deleted successfully" });
+    return res.status(200).json({
+      message: "Graduate and User deleted successfully",
+    });
   } catch (error) {
     await t.rollback();
     logAction({
@@ -605,7 +617,7 @@ export const deleteGraduateAndUser = async (req, res) => {
       status: "fail",
       message: error.message,
       deletedBy,
-      ip: req.ip,
+      ip,
     });
     return res.status(500).json({ error: error.message });
   }
