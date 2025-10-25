@@ -64,7 +64,6 @@ const createJobLogic = async (data, userId, transaction = null) => {
     applicationDeadLine,
     status,
     companyURL,
-    workType,
 
   } = data;
 
@@ -119,7 +118,6 @@ const GetJobs = async (req, res) => {
   try {
     const user = req.user;
     let jobs;
-
     // خريطة المناطق بالعربي والإنجليزي
     const regionsMap = {
       "الشمال": ["المفرق", "عجلون", "جرش", "إربد"],
@@ -129,7 +127,6 @@ const GetJobs = async (req, res) => {
       "الجنوب": ["الكرك", "معان", "العقبة"],
       "South": ["Karak", "Ma'an", "Aqaba"],
     };
-
     if (user.roleId === 1) {
       jobs = await Job.findAll({
         where: {
@@ -149,18 +146,18 @@ const GetJobs = async (req, res) => {
     } else if (user.roleId === 2) {
       const graduate = await Graduate.findOne({ where: { userId: user.id } });
       if (!graduate) return res.status(404).json({ message: "لم يتم العثور على بيانات الخريج" });
-
       const gradRegion = graduate.region;
       const allowedRegions = regionsMap[gradRegion] ?? [gradRegion];
-
       jobs = await Job.findAll({
         where: {
           deletedAt: null,
-          region: { [Op.in]: allowedRegions },
           [Op.or]: [
             { status: "مفتوحة" },
             { status: null }
-          ]
+          ],
+          [Op.and]: allowedRegions.map(region =>
+            Sequelize.literal(`[region] COLLATE Arabic_CI_AS = '${region}'`)
+          )
         },
         include: {
           model: User,
@@ -169,7 +166,6 @@ const GetJobs = async (req, res) => {
           required: true,
         },
       });
-
       logAction({
         level: "info",
         action: "getAllJobs",
@@ -179,11 +175,9 @@ const GetJobs = async (req, res) => {
         ip: req.ip,
       });
     }
-
     res.status(200).json(jobs);
   } catch (error) {
     console.error("Error fetching jobs:", error);
-
     logAction({
       level: "error",
       action: "getAllJobs",
@@ -192,11 +186,9 @@ const GetJobs = async (req, res) => {
       userId: req.user?.id,
       ip: req.ip,
     });
-
     res.status(500).json({ message: "حدث خطأ أثناء جلب الوظائف" });
   }
 };
-
 const getJobById = async (req,res) => {
   const { jobId } = req.params;
 
