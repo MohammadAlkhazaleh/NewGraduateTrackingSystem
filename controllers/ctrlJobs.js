@@ -81,8 +81,9 @@ const createJobLogic = async (data, userId, transaction = null) => {
       applicationDeadLine,
     status,
      companyURL,
+     createdBy: userId 
        },
-    { transaction ,createdBy: userId }
+    { transaction  }
   );
 
   return newJob;
