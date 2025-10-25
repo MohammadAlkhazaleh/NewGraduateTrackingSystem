@@ -188,12 +188,29 @@ const GetJobs = async (req, res) => {
     res.status(500).json({ message: "حدث خطأ أثناء جلب الوظائف" });
   }
 };
-const getJobById = async (req,res) => {
-  const { jobId } = req.params;
-
+const getJobById = async (jobId) => {
   try {
     const job = await Job.findByPk(jobId);
-    res.status(200).json(job);
+    if (!job) {
+      logAction({
+        level: "warn",
+        action: "getJobById",
+        entityId: jobId,
+        status: "fail",
+        message: "Job not found in database"
+      });
+      return null;
+    }
+
+    logAction({
+      level: "info",
+      action: "getJobById",
+      entityId: jobId,
+      status: "success",
+      message: "Job fetched successfully"
+    });
+
+    return job;
   } catch (err) {
     logAction({
       level: "error",
@@ -202,7 +219,7 @@ const getJobById = async (req,res) => {
       status: "fail",
       message: err.message
     });
-    res.status(500).json({ error: err.message });
+    throw new Error(`Error fetching job by ID: ${err.message}`);
   }
 };
 
