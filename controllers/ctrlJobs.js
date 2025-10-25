@@ -122,62 +122,44 @@ const GetJobs = async (req, res) => {
 
     if (user.roleId === 1) {
       jobs = await Job.findAll({
-        where: { status: { [Op.in]: ["مفتوحة", null] }, deletedAt: null },
+        where: {
+          deletedAt: null,
+          [Op.or]: [
+            { status: "مفتوحة" },
+            { status: null }
+          ]
+        },
         include: {
           model: User,
-          where: { roleId: 1 },
+          where: { roleId: 1, deletedAt: null },
           attributes: [],
           required: true,
         },
-      });
-
-      logAction({
-        level: "info",
-        action: "getAllJobs",
-        status: "success",
-        message: `Admin fetched ${jobs.length} jobs`,
-        userId: user.id,
-        ip: req.ip,
       });
     } else if (user.roleId === 2) {
       const graduate = await Graduate.findOne({ where: { userId: user.id } });
+      if (!graduate) return res.status(404).json({ message: "لم يتم العثور على بيانات الخريج" });
 
-      if (!graduate) {
-        logAction({
-          level: "warn",
-          action: "getAllJobs",
-          status: "fail",
-          message: "Graduate not found",
-          userId: user.id,
-          ip: req.ip,
-        });
-        return res.status(404).json({ message: "لم يتم العثور على بيانات الخريج" });
-      }
-
-      // اجعل region دائماً قيمة صحيحة، null إذا غير موجود
-      const region = graduate.region ?? null;
+      const region = graduate.region;
+      const regionCondition = region
+        ? { [Op.or]: [{ region }, { region: null }] }
+        : { region: null };
 
       jobs = await Job.findAll({
         where: {
-          status: { [Op.in]: ["مفتوحة", null] },
           deletedAt: null,
-          [Op.or]: [{ region }, { region: null }],
+          ...regionCondition,
+          [Op.or]: [
+            { status: "مفتوحة" },
+            { status: null }
+          ]
         },
         include: {
           model: User,
-          where: { roleId: 1 },
+          where: { roleId: 1, deletedAt: null },
           attributes: [],
           required: true,
         },
-      });
-
-      logAction({
-        level: "info",
-        action: "getAllJobs",
-        status: "success",
-        message: `Graduate fetched ${jobs.length} jobs for region: ${region}`,
-        userId: user.id,
-        ip: req.ip,
       });
     }
 
@@ -197,7 +179,6 @@ const GetJobs = async (req, res) => {
     res.status(500).json({ message: "حدث خطأ أثناء جلب الوظائف" });
   }
 };
-
 const getJobById = async (req,res) => {
   const { jobId } = req.params;
 
