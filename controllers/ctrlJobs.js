@@ -120,7 +120,6 @@ const GetJobs = async (req, res) => {
     const user = req.user;
     let jobs;
 
-    
     if (user.roleId === 1) {
       jobs = await Job.findAll({
         where: { status: { [Op.in]: ["مفتوحة", null] }, deletedAt: null },
@@ -140,9 +139,7 @@ const GetJobs = async (req, res) => {
         userId: user.id,
         ip: req.ip,
       });
-    }
-
-    else if (user.roleId === 2) {
+    } else if (user.roleId === 2) {
       const graduate = await Graduate.findOne({ where: { userId: user.id } });
 
       if (!graduate) {
@@ -157,14 +154,14 @@ const GetJobs = async (req, res) => {
         return res.status(404).json({ message: "لم يتم العثور على بيانات الخريج" });
       }
 
+      // اجعل region دائماً قيمة صحيحة، null إذا غير موجود
+      const region = graduate.region ?? null;
+
       jobs = await Job.findAll({
         where: {
           status: { [Op.in]: ["مفتوحة", null] },
           deletedAt: null,
-          [Op.or]: [
-            { region: graduate.region },
-            { region: null },
-          ],
+          [Op.or]: [{ region }, { region: null }],
         },
         include: {
           model: User,
@@ -178,15 +175,13 @@ const GetJobs = async (req, res) => {
         level: "info",
         action: "getAllJobs",
         status: "success",
-        message: `Graduate fetched ${jobs.length} jobs for region: ${graduate.region}`,
+        message: `Graduate fetched ${jobs.length} jobs for region: ${region}`,
         userId: user.id,
         ip: req.ip,
       });
     }
 
-
     res.status(200).json(jobs);
-
   } catch (error) {
     console.error("Error fetching jobs:", error);
 
