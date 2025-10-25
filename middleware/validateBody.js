@@ -258,6 +258,7 @@ const jobSchemaByUser = Joi.object({
   postDate: Joi.date().optional(),
   applicationDeadLine: Joi.date().optional().allow(null),
   status: Joi.string().trim().valid("مفتوحة", "مغلقة").optional(),
+  companyURL: Joi.string().trim().allow("").optional()
 });
 
 export const validateJobBody_ByUser = (req, res, next) => {
