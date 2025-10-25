@@ -263,6 +263,7 @@ const jobSchemaByUser = Joi.object({
 
 
 export const validateJobBody_ByUser = (req, res, next) => {
+  console.log(req.body);
   const { error } = jobSchemaByUser.validate(req.body, { abortEarly: false });
   if (error) {
     const errors = error.details.map((d) => d.message);
