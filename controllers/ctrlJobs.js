@@ -116,33 +116,15 @@ const AddJob = async (req, res) => {
 };
 
 
-export const GetJobs = async (req, res) => {
-  const userId = req.user.id;
-
+const GetJobs = async (req, res) => {
   try {
-    const user = await User.findByPk(userId);
-    if (!user) {
-      logAction({
-        level: "warn",
-        action: "getJobs",
-        status: "fail",
-        message: "User not found",
-        ip: req.ip,
-        userAgent: req.headers["user-agent"],
-        userId,
-      });
-      return res.status(404).json({ message: "User not found" });
-    }
-
+    const user = req.user;
     let jobs;
 
     
     if (user.roleId === 1) {
       jobs = await Job.findAll({
-        where: {
-          status: { [Op.in]: ["مفتوحة", null] },
-          deletedAt: null,
-        },
+        where: { status: { [Op.in]: ["مفتوحة", null] }, deletedAt: null },
         include: {
           model: User,
           where: { roleId: 1 },
@@ -150,61 +132,41 @@ export const GetJobs = async (req, res) => {
           required: true,
         },
       });
+
+      logAction({
+        level: "info",
+        action: "getAllJobs",
+        status: "success",
+        message: `Admin fetched ${jobs.length} jobs`,
+        userId: user.id,
+        ip: req.ip,
+      });
     }
 
-    // 🟦 الحالة الثانية: المستخدم roleId = 2 (خريج)
+    // ✅ إذا كان المستخدم خريج
     else if (user.roleId === 2) {
-      const graduate = await Graduate.findOne({ where: { userId } });
+      const graduate = await Graduate.findOne({ where: { userId: user.id } });
+
       if (!graduate) {
         logAction({
           level: "warn",
-          action: "getJobs",
+          action: "getAllJobs",
           status: "fail",
           message: "Graduate not found",
+          userId: user.id,
           ip: req.ip,
-          userAgent: req.headers["user-agent"],
-          userId,
         });
-        return res.status(404).json({ message: "Graduate not found" });
+        return res.status(404).json({ message: "لم يتم العثور على بيانات الخريج" });
       }
 
-  
-      const north = ["اربد", "عجلون", "جرش", "المفرق"];
-      const central = ["عمان", "الزرقاء", "البلقاء", "مادبا"];
-      const south = ["الكرك", "الطفيلة", "معان", "العقبة"];
-      const regionMapping = {
-        شمال: north,
-        الشمال: north,
-        وسط: central,
-        الوسط: central,
-        جنوب: south,
-        الجنوب: south,
-      };
-
-      const userRegion = String(graduate.region || "").trim();
-      const mappedRegion = regionMapping[userRegion];
-
-      if (!mappedRegion || mappedRegion.length === 0) {
-        logAction({
-          level: "warn",
-          action: "getJobs",
-          status: "fail",
-          message: "User region not mapped or empty",
-          ip: req.ip,
-          userAgent: req.headers["user-agent"],
-          userId,
-        });
-        return res
-          .status(400)
-          .json({ message: "User region not mapped or empty" });
-      }
-
-      // 🔍 إحضار الوظائف من نفس المنطقة فقط
       jobs = await Job.findAll({
         where: {
-          location: { [Op.in]: mappedRegion },
           status: { [Op.in]: ["مفتوحة", null] },
           deletedAt: null,
+          [Op.or]: [
+            { region: graduate.region },
+            { region: null },
+          ],
         },
         include: {
           model: User,
@@ -213,32 +175,35 @@ export const GetJobs = async (req, res) => {
           required: true,
         },
       });
+
+      logAction({
+        level: "info",
+        action: "getAllJobs",
+        status: "success",
+        message: `Graduate fetched ${jobs.length} jobs for region: ${graduate.region}`,
+        userId: user.id,
+        ip: req.ip,
+      });
     }
 
-    logAction({
-      level: "info",
-      action: "getJobs",
-      status: "success",
-      message: "Fetched jobs successfully",
-      userId,
-      ip: req.ip,
-    });
 
     res.status(200).json(jobs);
-  } catch (err) {
+
+  } catch (error) {
+    console.error("Error fetching jobs:", error);
+
     logAction({
       level: "error",
-      action: "getJobs",
+      action: "getAllJobs",
       status: "fail",
-      message: err.message,
+      message: error.message,
+      userId: req.user?.id,
       ip: req.ip,
-      userAgent: req.headers["user-agent"],
-      userId,
     });
-    res.status(500).json({ error: err.message });
+
+    res.status(500).json({ message: "حدث خطأ أثناء جلب الوظائف" });
   }
 };
-
 
 // الحصول على وظيفة بالمعرف (دون Response)
 const getJobById = async (req,res) => {
