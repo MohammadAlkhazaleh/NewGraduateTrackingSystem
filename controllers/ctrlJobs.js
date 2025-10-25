@@ -148,24 +148,24 @@ const GetJobs = async (req, res) => {
       if (!graduate) return res.status(404).json({ message: "لم يتم العثور على بيانات الخريج" });
       const gradRegion = graduate.region;
       const allowedRegions = regionsMap[gradRegion] ?? [gradRegion];
-      jobs = await Job.findAll({
-        where: {
-          deletedAt: null,
-          [Op.or]: [
-            { status: "مفتوحة" },
-            { status: null }
-          ],
-          [Op.and]: allowedRegions.map(region =>
-            Sequelize.literal(`[region] COLLATE Arabic_CI_AS = '${region}'`)
-          )
-        },
-        include: {
-          model: User,
-          where: { roleId: 1, deletedAt: null },
-          attributes: [],
-          required: true,
-        },
-      });
+     jobs = await Job.findAll({
+  where: {
+    deletedAt: null,
+    [Op.or]: [
+      { status: "مفتوحة" },
+      { status: null }
+    ],
+    [Op.or]: allowedRegions.map(region =>
+      Sequelize.literal(`[region] COLLATE Arabic_CI_AS = '${region}'`)
+    )
+  },
+  include: {
+    model: User,
+    where: { roleId: 1, deletedAt: null },
+    attributes: [],
+    required: true,
+  },
+});
       logAction({
         level: "info",
         action: "getAllJobs",
