@@ -350,7 +350,10 @@ const employmentInfoSchema = Joi.object({
 });
 
 export const validateEmploymentInfo_apply = (req, res, next) => {
-  // ندمج البيانات القادمة من params و body
+  console.log("Params received:", req.params);
+  console.log("Body received:", req.body);
+  console.log("Full URL:", req.originalUrl);
+
   const dataToValidate = { ...req.params, ...req.body };
   const { error } = employmentInfoSchema.validate(dataToValidate, { abortEarly: false });
   if (error) {
