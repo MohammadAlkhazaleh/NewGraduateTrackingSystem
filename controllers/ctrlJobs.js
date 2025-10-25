@@ -151,15 +151,22 @@ const GetJobs = async (req, res) => {
     jobs = await Job.findAll({
   where: {
     deletedAt: null,
-    status: { [Op.or]: ["مفتوحة", null] },
-    location: { [Op.in]: allowedRegions }
+    [Op.or]: [
+      { status: "مفتوحة" },
+      { status: null }
+    ],
+    [Op.or]: allowedRegions.map(loc =>
+      Sequelize.literal(`[location] COLLATE Arabic_CI_AS = '${loc}'`)
+    )
   },
   include: {
     model: User,
     where: { roleId: 1, deletedAt: null },
+    attributes: [],
     required: true,
-  }
+  },
 });
+
       logAction({
         level: "info",
         action: "getAllJobs",
