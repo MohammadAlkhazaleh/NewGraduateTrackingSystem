@@ -120,6 +120,16 @@ const GetJobs = async (req, res) => {
     const user = req.user;
     let jobs;
 
+    // خريطة المناطق بالعربي والإنجليزي
+    const regionsMap = {
+      "الشمال": ["المفرق", "عجلون", "جرش", "إربد"],
+      "North": ["Mafraq", "Ajloun", "Jerash", "Irbid"],
+      "الوسط": ["عمان", "الزرقاء", "البلقاء", "مادبا"],
+      "Central": ["Amman", "Zarqa", "Balqa", "Madaba"],
+      "الجنوب": ["الكرك", "معان", "العقبة"],
+      "South": ["Karak", "Ma'an", "Aqaba"],
+    };
+
     if (user.roleId === 1) {
       jobs = await Job.findAll({
         where: {
@@ -140,15 +150,13 @@ const GetJobs = async (req, res) => {
       const graduate = await Graduate.findOne({ where: { userId: user.id } });
       if (!graduate) return res.status(404).json({ message: "لم يتم العثور على بيانات الخريج" });
 
-      const region = graduate.region;
-      const regionCondition = region
-        ? { [Op.or]: [{ region }, { region: null }] }
-        : { region: null };
+      const gradRegion = graduate.region;
+      const allowedRegions = regionsMap[gradRegion] ?? [gradRegion];
 
       jobs = await Job.findAll({
         where: {
           deletedAt: null,
-          ...regionCondition,
+          region: { [Op.in]: allowedRegions },
           [Op.or]: [
             { status: "مفتوحة" },
             { status: null }
@@ -160,6 +168,15 @@ const GetJobs = async (req, res) => {
           attributes: [],
           required: true,
         },
+      });
+
+      logAction({
+        level: "info",
+        action: "getAllJobs",
+        status: "success",
+        message: `Graduate fetched ${jobs.length} jobs for region: ${gradRegion}`,
+        userId: user.id,
+        ip: req.ip,
       });
     }
 
@@ -179,6 +196,7 @@ const GetJobs = async (req, res) => {
     res.status(500).json({ message: "حدث خطأ أثناء جلب الوظائف" });
   }
 };
+
 const getJobById = async (req,res) => {
   const { jobId } = req.params;
 
