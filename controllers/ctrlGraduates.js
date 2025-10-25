@@ -477,7 +477,7 @@ export const updateGraduateAndUser = async (req, res) => {
         level: "warn",
         action: "UpdateGraduateAndUser",
         status: "fail",
-        message: "User not found with this nationalId",
+        message: `User not found with this nationalId ${nationalId}`,
         updatedBy,
         ip,
       });
