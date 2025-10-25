@@ -449,7 +449,7 @@ export const updateGraduateAndUserForPatch = async (req, res) => {
 export const updateGraduateAndUser = async (req, res) => {
   const t = await sequelize.transaction();
   const updatedBy = req.user.id;
-  const { nationalId } = req.params; // نستخدم nationalId بدلاً من graduateId
+  const { nationalId } = req.params; // nationalId موجود في User
   const ip = req.ip;
 
   const {
@@ -469,43 +469,43 @@ export const updateGraduateAndUser = async (req, res) => {
   } = req.body;
 
   try {
-    // ابحث عن الـGraduate باستخدام nationalId
-    const graduate = await Graduate.findOne({ where: { nationalId }, transaction: t });
-    if (!graduate) {
-      await t.rollback();
-      logAction({
-        level: "warn",
-        action: "UpdateGraduateAndUser",
-        status: "fail",
-        message: "Graduate not found",
-        updatedBy,
-        ip,
-      });
-      return res.status(404).json({ error: "Graduate not found" });
-    }
-
-    // ابحث عن الـUser المرتبط بالـGraduate
-    const user = await User.findByPk(graduate.userId, { transaction: t });
+    // ابحث عن الـ User باستخدام nationalId
+    const user = await User.findOne({ where: { nationalId }, transaction: t });
     if (!user) {
       await t.rollback();
       logAction({
         level: "warn",
         action: "UpdateGraduateAndUser",
         status: "fail",
-        message: "User not found for this graduate",
+        message: "User not found with this nationalId",
         updatedBy,
         ip,
       });
-      return res.status(404).json({ error: "User not found for this graduate" });
+      return res.status(404).json({ error: "User not found with this nationalId" });
     }
 
-    // حدّث بيانات الـUser
+    // ابحث عن الـ Graduate المرتبط بهذا الـ User
+    const graduate = await Graduate.findOne({ where: { userId: user.id }, transaction: t });
+    if (!graduate) {
+      await t.rollback();
+      logAction({
+        level: "warn",
+        action: "UpdateGraduateAndUser",
+        status: "fail",
+        message: "Graduate not found for this user",
+        updatedBy,
+        ip,
+      });
+      return res.status(404).json({ error: "Graduate not found for this user" });
+    }
+
+    // حدّث بيانات الـ User
     await user.update(
       { firstName, lastName, phoneNumber, password, roleId },
       { transaction: t }
     );
 
-    // حدّث بيانات الـGraduate
+    // حدّث بيانات الـ Graduate
     await graduate.update(
       {
         batchNumber,
