@@ -38,7 +38,10 @@ const Job = Sequlize.define("Job", {
     },
     jobType:{
     type: DataTypes.STRING,
-    allowNull: false,
+    allowNull: true,
+    validate: {
+    isIn: [["دوام كامل 40ساعة اسبوعيا", "دوام جزئي 20 ساعه اسبوعيا","دوام مرن","عمل عن بعد"]]// 👈 هنا التحقق يتم عبر Sequelize وليس SQL Server
+  }
     },
     postDate: {
     type: DataTypes.DATE,
@@ -48,13 +51,6 @@ const Job = Sequlize.define("Job", {
     applicationDeadline: {
     type: DataTypes.DATE,
     allowNull: true
-    },
-    workType: {
-    type: DataTypes.STRING,
-    allowNull: true,
-    validate: {
-    isIn: [["دوام كامل 40ساعة اسبوعيا", "دوام جزئي 20 ساعه اسبوعيا","دوام مرن","عمل عن بعد"]]// 👈 هنا التحقق يتم عبر Sequelize وليس SQL Server
-  }
     },
     companyURL: {
     type: DataTypes.STRING,
@@ -68,7 +64,7 @@ const Job = Sequlize.define("Job", {
   },
   createdBy: {
   type: DataTypes.INTEGER,
-  allowNull: true, // ✅ مهم جداً لـ SET NULL
+  allowNull: true,
   references: {
     model: "Users",
     key: "userId"

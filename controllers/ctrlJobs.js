@@ -82,7 +82,6 @@ const createJobLogic = async (data, userId, transaction = null) => {
       applicationDeadLine,
     status,
      companyURL,
-    workType,
        },
     { transaction ,createdBy: userId }
   );
@@ -143,7 +142,6 @@ const GetJobs = async (req, res) => {
       });
     }
 
-    // ✅ إذا كان المستخدم خريج
     else if (user.roleId === 2) {
       const graduate = await Graduate.findOne({ where: { userId: user.id } });
 
@@ -205,7 +203,6 @@ const GetJobs = async (req, res) => {
   }
 };
 
-// الحصول على وظيفة بالمعرف (دون Response)
 const getJobById = async (req,res) => {
   const { jobId } = req.params;
 
@@ -224,7 +221,6 @@ const getJobById = async (req,res) => {
   }
 };
 
-// تحديث وظيفة
 const UpdateJob = async (req, res) => {
 
   const { jobId } = req.params;
@@ -266,7 +262,6 @@ await job.update({ title, description, location, salary, employer, priority, req
   }
 };
 
-// حذف وظيفة
 const DeleteJob = async (req, res) => {
   const { jobId } = req.params;
   const deletedBy = req.user.id;

@@ -256,7 +256,6 @@ const jobSchemaByUser = Joi.object({
   salary: Joi.number().optional(),
   priority: Joi.string().trim().valid("مميزة", "عاجل").optional(),
   postDate: Joi.date().optional(),
-  workType: Joi.string().trim().valid("دوام كامل 40ساعة اسبوعيا", "دوام جزئي 20 ساعه اسبوعيا","دوام مرن","عمل عن بعد").optional().allow(null),
   applicationDeadLine: Joi.date().optional().allow(null),
   status: Joi.string().trim().valid("مفتوحة", "مغلقة").optional(),
 });
