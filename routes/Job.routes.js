@@ -66,7 +66,7 @@ router.post(
   "/applyforExistJob/:jobId",
   authenticateToken,
   authorizeRoles(1, 2),
-  validateBody.validateEmploymentInfo_apply,
+  //validateBody.validateEmploymentInfo_apply,
   ctrlJobs.applyForExistJob
 );
 
