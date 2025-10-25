@@ -566,7 +566,7 @@ export const deleteGraduateAndUser = async (req, res) => {
         level: "warn",
         action: "deleteGraduateAndUser",
         status: "fail",
-        message: "User not found with this nationalId",
+        message: `User not found with this nationalId ${nationalId}`,
         deletedBy,
         ip,
       });
