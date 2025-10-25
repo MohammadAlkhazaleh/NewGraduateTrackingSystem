@@ -148,16 +148,13 @@ const GetJobs = async (req, res) => {
       if (!graduate) return res.status(404).json({ message: "لم يتم العثور على بيانات الخريج" });
       const gradRegion = graduate.region;
       const allowedRegions = regionsMap[gradRegion] ?? [gradRegion];
-    jobs = await Job.findAll({
+   jobs = await Job.findAll({
   where: {
     deletedAt: null,
-    [Op.or]: [
-      { status: "مفتوحة" },
-      { status: null }
-    ],
-    [Op.or]: allowedRegions.map(loc =>
-      Sequelize.literal(`[location] COLLATE Arabic_CI_AS = '${loc}'`)
-    )
+    [Op.and]: [
+      { [Op.or]: [{ status: "مفتوحة" }, { status: null }] },
+      { location: { [Op.in]: allowedRegions } } // هذه أفضل من استخدام literal
+    ]
   },
   include: {
     model: User,
