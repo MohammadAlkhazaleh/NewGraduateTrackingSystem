@@ -81,9 +81,8 @@ const createJobLogic = async (data, userId, transaction = null) => {
       applicationDeadLine,
     status,
      companyURL,
-     createdBy: userId 
        },
-    { transaction  }
+    { transaction ,createdBy: userId }
   );
 
   return newJob;
@@ -119,7 +118,7 @@ const GetJobs = async (req, res) => {
   try {
     const user = req.user;
     let jobs;
-    // خريطة المناطق بالعربي والإنجليزي
+    
     const regionsMap = {
       "الشمال": ["المفرق", "عجلون", "جرش", "إربد"],
       "North": ["Mafraq", "Ajloun", "Jerash", "Irbid"],
@@ -148,13 +147,16 @@ const GetJobs = async (req, res) => {
       const graduate = await Graduate.findOne({ where: { userId: user.id } });
       if (!graduate) return res.status(404).json({ message: "لم يتم العثور على بيانات الخريج" });
       const gradRegion = graduate.region;
+      console.log(`gradRegion: '${graduate.region}'`);
+console.log(`allowedRegions:`, regionsMap[graduate.region]);
+
       const allowedRegions = regionsMap[gradRegion] ?? [gradRegion];
    jobs = await Job.findAll({
   where: {
     deletedAt: null,
     [Op.and]: [
       { [Op.or]: [{ status: "مفتوحة" }, { status: null }] },
-      { location: { [Op.in]: allowedRegions } } // هذه أفضل من استخدام literal
+      { location: { [Op.in]: allowedRegions } } 
     ]
   },
   include: {
