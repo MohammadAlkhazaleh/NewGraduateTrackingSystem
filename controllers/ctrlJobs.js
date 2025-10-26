@@ -498,24 +498,42 @@ const workForExistJob = async (req, res) => {
   const t = await sequelize.transaction();
 
   try {
+    // التحقق من المستخدم
+    const user = await User.findByPk(userId, { transaction: t });
+    if (!user) {
+      await t.rollback();
+      return res.status(404).json({ message: "User not found!" });
+    }
+
+    // التحقق من الوظيفة
     const job = await Job.findByPk(jobId, { transaction: t });
     if (!job) {
       await t.rollback();
       return res.status(404).json({ message: "No job with this id." });
     }
 
-    // تحقّق إن الخريج قدّم فعلاً للوظيفة
+    // التحقق من الخريج
+    const graduate = await Graduate.findOne({ where: { userId }, transaction: t });
+    if (!graduate) {
+      await t.rollback();
+      return res.status(404).json({ message: "Graduate not found!" });
+    }
+
+    // التحقق إذا قدم للخدمة مسبقاً
     const isApplied = await EmploymentInfo.findOne({
-      where: { GraduateId: userId, jobId, OrderProgressStatus: "تم القبول" },
+      where: { graduateId: graduate.id, jobId, orderProgressStatus: "تم التقدم" },
       transaction: t
     });
 
     if (!isApplied) {
       await t.rollback();
-      return res.status(400).json({ message: "Graduate did not make any order to job" });
+      return res.status(400).json({ message: "Graduate did not apply to this job" });
     }
 
-    req.body.newJobId = JobId;
+    // تعيين الوظيفة الجديدة
+    req.body.newJobId = jobId;
+
+    // إنشاء سجل العمل الجديد
     const emp = await addEmploymentLogic(req.body, userId, ip, t);
 
     await t.commit();
@@ -530,13 +548,16 @@ const workForExistJob = async (req, res) => {
     });
 
     return res.status(201).json({ emp });
+
   } catch (err) {
     await t.rollback();
     logAction({
       level: "error",
       action: "workForExistJob",
       status: "fail",
-      message: err.message
+      message: err.message,
+      userId,
+      ip
     });
     return res.status(500).json({ error: err.message });
   }
