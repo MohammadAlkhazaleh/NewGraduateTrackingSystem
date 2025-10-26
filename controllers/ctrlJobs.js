@@ -554,7 +554,7 @@ const applyForExistJob = async (req, res) => {
     if (alreadyApplied) return res.status(400).json({ message: "Graduate already applied to this job." });
 
     const newEmployment = await ctrlEmploymentInfo.addEmploymentLogic(
-      { newJobId: jobId ,startDate: new Date().toISOString(),orderProgressStatus : 'تم التقدم'}, // يمكن إضافة startDate أو orderProgressStatus إذا أردت
+      { newJobId: jobId ,orderProgressStatus : 'تم التقدم'}, 
       userId,
       ip
     );
@@ -562,7 +562,7 @@ const applyForExistJob = async (req, res) => {
     logAction({
       level: "info",
       action: "applyForExistJob",
-      entityId: jobId,
+      entityId: newEmployment.id,
       userId,
       status: "success",
       message: "Graduate applied to existing job"
