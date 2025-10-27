@@ -141,28 +141,45 @@ import { logAction } from "../utils/logger.js";
 // ================== User + Graduate Schema ==================
 const combinedSchema = Joi.object({
   // ---------- User ----------
-  firstName: Joi.string().trim().min(1).required().messages({
-    "string.empty": "First name is required.",
-    "any.required": "First name is required.",
-  }),
-  lastName: Joi.string().trim().min(1).required().messages({
-    "string.empty": "Last name is required.",
-    "any.required": "Last name is required.",
-  }),
+  firstName: Joi.string()
+    .trim()
+    .pattern(/^[\p{L}\s]+$/u) // الأحرف فقط (بكل اللغات) + يسمح بالمسافات
+    .min(1)
+    .required()
+    .messages({
+      "string.empty": "First name is required.",
+      "any.required": "First name is required.",
+      "string.pattern.base": "First name must contain only letters.",
+    }),
+
+  lastName: Joi.string()
+    .trim()
+    .pattern(/^[\p{L}\s]+$/u)
+    .min(1)
+    .required()
+    .messages({
+      "string.empty": "Last name is required.",
+      "any.required": "Last name is required.",
+      "string.pattern.base": "Last name must contain only letters.",
+    }),
+
   nationalId: Joi.string().pattern(/^[0-9]{10}$/).required().messages({
     "string.empty": "Valid national ID is required (10 digits).",
     "string.pattern.base": "Valid national ID is required (10 digits).",
     "any.required": "National ID is required.",
   }),
+
   phoneNumber: Joi.string().pattern(/^(077|078|079)[0-9]{7}$/).required().messages({
     "string.empty": "Valid phone number is required (at least 10 digits).",
     "string.pattern.base": "Valid phone number is required (at least 10 digits).",
     "any.required": "Phone number is required.",
   }),
+
   password: Joi.string().min(6).required().messages({
     "string.min": "Password must be at least 6 characters long.",
     "any.required": "Password is required.",
   }),
+
   roleId: Joi.number().valid(1, 2).required().messages({
     "any.only": "Role ID must be one of the following values: 1 (Admin), 2 (Graduate).",
     "any.required": "Role ID is required.",
@@ -173,37 +190,45 @@ const combinedSchema = Joi.object({
     "string.empty": "Batch number is required.",
     "any.required": "Batch number is required.",
   }),
+
   institute: Joi.string().trim().required().messages({
     "string.empty": "Institute is required.",
     "any.required": "Institute is required.",
   }),
+
   major: Joi.string().trim().required().messages({
     "string.empty": "Major is required.",
     "any.required": "Major is required.",
   }),
-  birthDate: Joi.date()
-    .less("now")
-    .required()
-    .messages({
-      "date.base": "Valid birth date is required.",
-      "date.less": "Birth date cannot be in the future.",
-      "any.required": "Birth date is required.",
-    }),
+
+  birthDate: Joi.date().less("now").required().messages({
+    "date.base": "Valid birth date is required.",
+    "date.less": "Birth date cannot be in the future.",
+    "any.required": "Birth date is required.",
+  }),
+
   region: Joi.string().trim().required().messages({
     "string.empty": "Region is required.",
     "any.required": "Region is required.",
   }),
+
   graduationDate: Joi.date().less("now").min("1900-01-01").required().messages({
     "date.base": "Invalid graduation date format.",
     "date.less": "Graduation date cannot be in the future.",
     "date.min": "Graduation date is too old.",
     "any.required": "Graduation date is required.",
   }),
-  status: Joi.string().trim().valid("يبحث عن عمل", "موظف", "عمل حر").required().messages({
-    "any.only": "Status must be one of: يبحث عن عمل, موظف, عمل حر.",
-    "string.empty": "Status is required.",
-    "any.required": "Status is required.",
-  }),
+
+  status: Joi.string()
+    .trim()
+    .valid("يبحث عن عمل", "موظف", "عمل حر")
+    .required()
+    .messages({
+      "any.only": "Status must be one of: يبحث عن عمل, موظف, عمل حر.",
+      "string.empty": "Status is required.",
+      "any.required": "Status is required.",
+    }),
+
   socialSecurityNumber: Joi.string().optional(),
 });
 
