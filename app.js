@@ -62,6 +62,14 @@ app.use("/admin",adminRoutes);
 app.use("/ask",askAI);
 
 app.use("/employmentInfo", EmpInfoRoutes);
+app.get('/export', async (req, res) => {
+  try {
+    await exportGraduates({}, res); // إرسال الملف مباشرة للمستخدم
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('❌ حدث خطأ أثناء التصدير');
+  }
+});
 
 app.get("/profile", authenticateToken, (req, res) => {
   
