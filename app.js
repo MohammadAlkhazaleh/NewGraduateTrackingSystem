@@ -15,6 +15,7 @@ import countRoutes from "./routes/Counts.routes.js";
 import { loginLimiter } from "./middleware/attacks.js";
 import askAI from "./routes/AI.routes.js";
 import EmpInfoRoutes from "./routes/EmploymentInfo.routes.js";
+import { exportGraduates } from './services/exportService.js';
 const app = express();
 const port = 3000;
 app.use(helmet());
