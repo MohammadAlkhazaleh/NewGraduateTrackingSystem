@@ -64,6 +64,7 @@ app.use("/ask",askAI);
 
 app.use("/employmentInfo", EmpInfoRoutes);
 app.get('/export', async (req, res) => {
+  console.log('Export is running')
   try {
     await exportGraduates({}, res); // إرسال الملف مباشرة للمستخدم
   } catch (err) {
