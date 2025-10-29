@@ -3,46 +3,138 @@ import User from "../models/User.js";
 import { logAction } from "../utils/logger.js"; // استدعاء logger
  // تأكد من استدعاء instance Sequelize
 import sequelize from "../db.js"; 
+import { Op } from "sequelize";
+// const getGraduates = async (req, res) => {
+//   try {
+//     const page = parseInt(req.query.page) || 1;
+//     const limit = parseInt(req.query.limit) || 10;
+//     const offset = (page - 1) * limit;
+
+//     const { count, rows: graduates } = await Graduate.findAndCountAll({
+//       attributes: [
+//         "Id","batchNumber","userId","institute","major","birthDate",
+//         "region","graduationDate","status","socialSecurityNumber"
+//       ],
+//       include: [
+//         {
+//           model: User,
+//           attributes: ["firstName", "nationalId", "phoneNumber"]
+//         }
+//       ],
+//       limit,
+//       offset
+//     });
+
+//     const totalPages = Math.ceil(count / limit);
+
+//     logAction({ level: "info", action: "getGraduates", status: "success", message: `Fetched graduates page ${page}`, userId: req.user.id, ip: req.ip });
+    
+//     res.status(200).json({
+//       graduates,
+//       pagination: {
+//         totalItems: count,
+//         totalPages,
+//         currentPage: page,
+//         pageSize: limit
+//       }
+//     });
+//     console.log("Graduates fetched successfully");
+//   } catch (err) {
+//     logAction({ level: "error", action: "getGraduates", status: "fail", message: err.message, userId: req.user.id, ip: req.ip });
+//     res.status(500).json({ error: err.message });
+//   }
+// };
+
 const getGraduates = async (req, res) => {
   try {
+    // 1️⃣ إعداد الـ pagination
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
     const offset = (page - 1) * limit;
 
+    // 2️⃣ جمع الفلاتر من الـ query
+    const { institute, major, batchNumber, graduationDate, status } = req.query;
+
+    // 3️⃣ إنشاء كائن الشروط الديناميكي
+    const where = {};
+
+    if (institute) {
+      where.institute = { [Op.like]: `%${institute}%` }; // بحث جزئي
+    }
+    if (major) {
+      where.major = { [Op.like]: `%${major}%` };
+    }
+    if (batchNumber) {
+      where.batchNumber = { [Op.like]: `%${batchNumber}%` };
+    }
+    if (graduationDate) {
+      where.graduationDate = { [Op.like]: `%${graduationDate}%` }; // يسمح بالبحث بالعام فقط أو اليوم الكامل
+    }
+    if (status) {
+      where.status = { [Op.like]: `%${status}%` };
+    }
+
+    // 4️⃣ تنفيذ الاستعلام مع include + pagination
     const { count, rows: graduates } = await Graduate.findAndCountAll({
       attributes: [
-        "Id","batchNumber","userId","institute","major","birthDate",
-        "region","graduationDate","status","socialSecurityNumber"
+        "Id",
+        "batchNumber",
+        "userId",
+        "institute",
+        "major",
+        "birthDate",
+        "region",
+        "graduationDate",
+        "status",
+        "socialSecurityNumber",
       ],
+      where,
       include: [
         {
           model: User,
-          attributes: ["firstName", "nationalId", "phoneNumber"]
-        }
+          attributes: ["firstName", "nationalId", "phoneNumber"],
+        },
       ],
       limit,
-      offset
+      offset,
+      order: [["graduationDate", "ASC"]],
     });
 
     const totalPages = Math.ceil(count / limit);
 
-    logAction({ level: "info", action: "getGraduates", status: "success", message: `Fetched graduates page ${page}`, userId: req.user.id, ip: req.ip });
-    
+    // 5️⃣ تسجيل العملية (اختياري)
+    logAction({
+      level: "info",
+      action: "getGraduates",
+      status: "success",
+      message: `Fetched graduates page ${page} with filters`,
+      userId: req.user?.id,
+      ip: req.ip,
+    });
+
+    // 6️⃣ الرد بالنتيجة
     res.status(200).json({
       graduates,
       pagination: {
         totalItems: count,
         totalPages,
         currentPage: page,
-        pageSize: limit
-      }
+        pageSize: limit,
+      },
     });
-    console.log("Graduates fetched successfully");
   } catch (err) {
-    logAction({ level: "error", action: "getGraduates", status: "fail", message: err.message, userId: req.user.id, ip: req.ip });
+    logAction({
+      level: "error",
+      action: "getGraduates",
+      status: "fail",
+      message: err.message,
+      userId: req.user?.id,
+      ip: req.ip,
+    });
     res.status(500).json({ error: err.message });
   }
 };
+
 
 // const AddGraduate = async (req, res) => {
 //   const currentUserId  = req.user.id;

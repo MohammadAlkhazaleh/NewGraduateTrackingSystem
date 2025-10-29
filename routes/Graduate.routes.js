@@ -49,4 +49,10 @@ router.get(
   authorizeRoles(1,2),
   ctrlGraduates.getGraduateById
 );
+router.get(
+  "/filter",
+  authenticateToken,
+  authorizeRoles(1),
+  
+)
 export default router;
