@@ -61,7 +61,7 @@ const createJobLogic = async (data, userId, transaction = null) => {
     requirements,
     jobType,
     postDate,
-    applicationDeadLine,
+    applicationDeadline,
     status,
     companyURL,
 
@@ -78,7 +78,7 @@ const createJobLogic = async (data, userId, transaction = null) => {
       requirements,
       jobType,
       postDate,
-      applicationDeadLine,
+      applicationDeadline,
     status,
      companyURL,
        },
@@ -228,7 +228,7 @@ const getJobById = async (jobId) => {
 const UpdateJob = async (req, res) => {
 
   const { jobId } = req.params;
-  const { title, description, location, salary, employer, priority, requirements, jobType, postDate } = req.body;
+  const { title, description, location, salary, employer, priority, requirements, jobType, postDate,applicationDeadline } = req.body;
   const updatedBy= req.user.id;
   try {
     const job = await Job.findByPk(jobId);
@@ -242,7 +242,7 @@ const UpdateJob = async (req, res) => {
       });
       return res.status(404).json({ message: "No job with this Id." });
     }
-await job.update({ title, description, location, salary, employer, priority, requirements, jobType, postDate },{updatedBy :updatedBy});
+await job.update({ title, description, location, salary, employer, priority, requirements, jobType, postDate,applicationDeadline },{updatedBy :updatedBy});
  
     logAction({
       level: "info",
