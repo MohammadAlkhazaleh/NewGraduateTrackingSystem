@@ -147,16 +147,14 @@ const GetJobs = async (req, res) => {
       const graduate = await Graduate.findOne({ where: { userId: user.id } });
       if (!graduate) return res.status(404).json({ message: "لم يتم العثور على بيانات الخريج" });
       const gradRegion = graduate.region;
-      console.log(`gradRegion: '${graduate.region}'`);
-console.log(`allowedRegions:`, regionsMap[graduate.region]);
-
+    
       const allowedRegions = regionsMap[gradRegion] ?? [gradRegion];
-   jobs = await Job.findAll({
+   const jobs = await Job.findAll({
   where: {
     deletedAt: null,
     [Op.and]: [
-      { [Op.or]: [{ status: "مفتوحة" }, { status: null }] },
-      { location: { [Op.in]: allowedRegions } } 
+      { [Op.or]: [{ status: "مفتوحة" }, { status: null }, { status: "" }] },
+      { location: { [Op.in]: allowedRegions } }
     ]
   },
   include: {
@@ -165,8 +163,19 @@ console.log(`allowedRegions:`, regionsMap[graduate.region]);
     attributes: [],
     required: true,
   },
+  order: [
+    // ترتيب مخصص حسب الأولوية: "عاجل" -> "مميزة" -> null/"" -> أي قيمة أخرى
+    [Sequelize.literal(`
+      CASE
+        WHEN status = 'عاجل' THEN 1
+        WHEN status = 'مميزة' THEN 2
+        WHEN status IS NULL OR status = '' THEN 3
+        ELSE 4
+      END
+    `), 'ASC'],
+    ['createdAt', 'DESC'] // ترتيب ثانوي حسب تاريخ الإنشاء داخل كل حالة
+  ],
 });
-
       logAction({
         level: "info",
         action: "getAllJobs",
