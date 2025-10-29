@@ -15,7 +15,8 @@ import countRoutes from "./routes/Counts.routes.js";
 import { loginLimiter } from "./middleware/attacks.js";
 import askAI from "./routes/AI.routes.js";
 import EmpInfoRoutes from "./routes/EmploymentInfo.routes.js";
-import { exportGraduates } from './services/exportService.js';
+import Export_ImportRoutes  from './routes/Export_Import.routes.js'
+
 const app = express();
 const port = 3000;
 app.use(helmet());
@@ -63,30 +64,9 @@ app.use("/admin",adminRoutes);
 app.use("/ask",askAI);
 
 app.use("/employmentInfo", EmpInfoRoutes);
-app.get('/export', async (req, res) => {
-  console.log('Export is running');
 
-  try {
-    
-    const filters = {
-      year: req.query.year,
-      limit: req.query.limit,
-      region: req.query.region,
-      status: req.query.status,
-      batchNumber : req.query.batchNumber,
-      major : req.query.major,
-      institute : req.query.institute
-    };
+app.use("/export",Export_ImportRoutes)
 
-    console.log('Applied filters:', filters);
-
-  
-    await exportGraduates(filters, res);
-  } catch (err) {
-    console.error('❌ Error during export:', err);
-    res.status(500).send('❌ حدث خطأ أثناء التصدير');
-  }
-});
 
 
 app.get("/profile", authenticateToken, (req, res) => {
