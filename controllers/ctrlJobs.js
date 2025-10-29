@@ -169,7 +169,7 @@ const GetJobs = async (req, res) => {
       CASE
         WHEN priority = 'عاجل' THEN 1
         WHEN priority = 'مميزة' THEN 2
-        WHEN priority IS NULL OR status = '' THEN 3
+        WHEN priority IS NULL OR priority = '' THEN 3
         ELSE 4
       END
     `), 'ASC'],
