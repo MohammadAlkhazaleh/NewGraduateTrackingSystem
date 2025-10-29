@@ -64,14 +64,30 @@ app.use("/ask",askAI);
 
 app.use("/employmentInfo", EmpInfoRoutes);
 app.get('/export', async (req, res) => {
-  console.log('Export is running')
+  console.log('Export is running');
+
   try {
-    await exportGraduates({}, res); // إرسال الملف مباشرة للمستخدم
+    
+    const filters = {
+      year: req.query.year,
+      limit: req.query.limit,
+      region: req.query.region,
+      status: req.query.status,
+      batchNumber : req.query.batchNumber,
+      major : req.query.major,
+      institute : req.query.institute
+    };
+
+    console.log('Applied filters:', filters);
+
+  
+    await exportGraduates(filters, res);
   } catch (err) {
-    console.error(err);
+    console.error('❌ Error during export:', err);
     res.status(500).send('❌ حدث خطأ أثناء التصدير');
   }
 });
+
 
 app.get("/profile", authenticateToken, (req, res) => {
   

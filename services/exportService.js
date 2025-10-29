@@ -23,6 +23,7 @@ export async function exportGraduates(filters = {}, res) {
   archive.on('error', err => { throw err; });
   archive.pipe(res);
 
+  // 🧠 بناء الاستعلام الأساسي
   let sqlQuery = `
     SELECT u.firstName, u.lastName, u.nationalId, u.phoneNumber,
            g.major, g.batchNumber, g.institute, g.birthDate, g.region, g.status,
@@ -32,8 +33,33 @@ export async function exportGraduates(filters = {}, res) {
     WHERE g.deletedAt IS NULL
   `;
 
+  // 🧩 كائن لتجميع المتغيرات الديناميكية
+  const replacements = {};
+
+  // تطبيق الفلاتر ديناميكيًا
   if (filters.year) {
     sqlQuery += ' AND YEAR(g.graduationDate) = :year';
+    replacements.year = filters.year;
+  }
+  if (filters.region) {
+    sqlQuery += ' AND g.region = :region';
+    replacements.region = filters.region;
+  }
+  if (filters.status) {
+    sqlQuery += ' AND g.status = :status';
+    replacements.status = filters.status;
+  }
+  if (filters.batchNumber) {
+    sqlQuery += ' AND g.batchNumber = :batchNumber';
+    replacements.batchNumber = filters.batchNumber;
+  }
+  if (filters.major) {
+    sqlQuery += ' AND g.major = :major';
+    replacements.major = filters.major;
+  }
+  if (filters.institute) {
+    sqlQuery += ' AND g.institute = :institute';
+    replacements.institute = filters.institute;
   }
 
   sqlQuery += ' ORDER BY g.graduationDate';
@@ -42,10 +68,10 @@ export async function exportGraduates(filters = {}, res) {
     sqlQuery += ` OFFSET 0 ROWS FETCH NEXT ${parseInt(filters.limit, 10)} ROWS ONLY`;
   }
 
-  const [rows] = await sequelize.query(sqlQuery, {
-    replacements: filters.year ? { year: filters.year } : {},
-  });
+  // 🧾 تنفيذ الاستعلام
+  const [rows] = await sequelize.query(sqlQuery, { replacements });
 
+  // 🔄 إنشاء ملف CSV
   const csvStream = new Readable({
     read() {
       this.push('\uFEFFfirstName,lastName,nationalId,phoneNumber,major,batchNumber,institute,birthDate,region,status,socialSecurityNumber,graduationDate\n');
