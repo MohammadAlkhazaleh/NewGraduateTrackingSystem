@@ -167,9 +167,9 @@ const GetJobs = async (req, res) => {
     // ترتيب مخصص حسب الأولوية: "عاجل" -> "مميزة" -> null/"" -> أي قيمة أخرى
     [Sequelize.literal(`
       CASE
-        WHEN status = 'عاجل' THEN 1
-        WHEN status = 'مميزة' THEN 2
-        WHEN status IS NULL OR status = '' THEN 3
+        WHEN priority = 'عاجل' THEN 1
+        WHEN priority = 'مميزة' THEN 2
+        WHEN priority IS NULL OR status = '' THEN 3
         ELSE 4
       END
     `), 'ASC'],
