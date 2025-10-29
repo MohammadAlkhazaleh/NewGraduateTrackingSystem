@@ -441,7 +441,7 @@ const DeleteJob = async (req, res) => {
 // };
 
 const workForNotExistJob = async (req, res) => {
-  const userId = req.user?.id || null;
+  const userId = req.user.id || null;
   const ip = req.ip || null;
   const userAgent = req.get('User-Agent') || null;
   const { startDate } = req.body;
