@@ -279,9 +279,9 @@ const jobSchemaByUser = Joi.object({
   description: Joi.string().allow("").optional(),
   location: Joi.string().allow("").optional(),
   salary: Joi.number().optional(),
-  priority: Joi.string().trim().valid("مميزة", "عاجل").optional(),
+  priority: Joi.string().trim().valid("مميزة", "عاجل","").optional(),
   postDate: Joi.date().optional(),
-  applicationDeadLine: Joi.date().optional().allow(null),
+  applicationDeadline: Joi.date().optional().allow(null),
   status: Joi.string().trim().valid("مفتوحة", "مغلقة").optional(),
   companyURL: Joi.string().trim().allow("").optional()
 }).unknown(true);
