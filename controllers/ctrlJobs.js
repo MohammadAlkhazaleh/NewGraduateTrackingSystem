@@ -77,8 +77,9 @@ const createJobLogic = async (data, userId, transaction = null) => {
       priority,
       requirements,
       jobType,
-       postDate: postDate ? new Date(postDate) : job.postDate,
-      applicationDeadline: applicationDeadline ? new Date(applicationDeadline) : job.applicationDeadline,
+      postDate: postDate ? new Date(postDate) : new Date(), // أو قيمة افتراضية مناسبة
+applicationDeadline: applicationDeadline ? new Date(applicationDeadline) : null,
+
     status,
      companyURL,
        },
@@ -229,7 +230,9 @@ const getJobById = async (jobId) => {
 
 const UpdateJob = async (req, res) => {
   const { jobId } = req.params;
-  const updatedBy = req.user.id;
+  const updatedBy = req.user?.id || null;
+  const ip = req.ip || null;
+  const userAgent = req.get('User-Agent') || null;
 
   const {
     title,
@@ -247,17 +250,18 @@ const UpdateJob = async (req, res) => {
   try {
     const job = await Job.findByPk(jobId);
     if (!job) {
-      logAction({
+      await logAction({
         level: "warn",
         action: "updateJob",
-        entityId: jobId,
+        entityId: jobId || null,
+        ip,
+        userAgent,
         status: "fail",
         message: "Job not found"
       });
       return res.status(404).json({ message: "No job with this Id." });
     }
 
-    
     const updateData = {
       title,
       description,
@@ -272,14 +276,15 @@ const UpdateJob = async (req, res) => {
       updatedBy
     };
 
-    // 3️⃣ تحديث الوظيفة
     await job.update(updateData);
 
-    logAction({
+    await logAction({
       level: "info",
       action: "updateJob",
-      entityId: jobId,
-      updatedBy: updatedBy,
+      entityId: job?.id || jobId || null,
+      updatedBy,
+      ip,
+      userAgent,
       status: "success",
       message: "Job updated successfully"
     });
@@ -287,17 +292,18 @@ const UpdateJob = async (req, res) => {
     res.status(200).json({ job });
 
   } catch (err) {
-    logAction({
+    await logAction({
       level: "error",
       action: "updateJob",
-      entityId: jobId,
+      entityId: jobId || null,
+      ip,
+      userAgent,
       status: "fail",
       message: err.message
     });
     res.status(500).json({ error: err.message });
   }
 };
-
 
 const DeleteJob = async (req, res) => {
   const { jobId } = req.params;
