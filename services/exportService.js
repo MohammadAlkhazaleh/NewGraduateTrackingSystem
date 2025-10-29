@@ -33,34 +33,33 @@ export async function exportGraduates(filters = {}, res) {
     WHERE g.deletedAt IS NULL
   `;
 
-  // 🧩 كائن لتجميع المتغيرات الديناميكية
   const replacements = {};
 
-  // تطبيق الفلاتر ديناميكيًا
-  if (filters.year) {
-    sqlQuery += ' AND YEAR(g.graduationDate) = :year';
-    replacements.year = filters.year;
-  }
-  if (filters.region) {
-    sqlQuery += ' AND g.region = :region';
-    replacements.region = filters.region;
-  }
-  if (filters.status) {
-    sqlQuery += ' AND g.status = :status';
-    replacements.status = filters.status;
-  }
-  if (filters.batchNumber) {
-    sqlQuery += ' AND g.batchNumber = :batchNumber';
-    replacements.batchNumber = filters.batchNumber;
-  }
-  if (filters.major) {
-    sqlQuery += ' AND g.major = :major';
-    replacements.major = filters.major;
-  }
-  if (filters.institute) {
-    sqlQuery += ' AND g.institute = :institute';
-    replacements.institute = filters.institute;
-  }
+  
+ if (filters.year) {
+  sqlQuery += ' AND YEAR(g.graduationDate) = :year';
+  replacements.year = filters.year;
+}
+if (filters.region) {
+  sqlQuery += ' AND g.region LIKE :region';
+  replacements.region = `%${filters.region}%`;
+}
+if (filters.status) {
+  sqlQuery += ' AND g.status LIKE :status';
+  replacements.status = `%${filters.status}%`;
+}
+if (filters.batchNumber) {
+  sqlQuery += ' AND g.batchNumber = :batchNumber'; // رقم دفعة عادة رقم دقيق
+  replacements.batchNumber = filters.batchNumber;
+}
+if (filters.major) {
+  sqlQuery += ' AND g.major LIKE :major';
+  replacements.major = `%${filters.major}%`;
+}
+if (filters.institute) {
+  sqlQuery += ' AND g.institute LIKE :institute';
+  replacements.institute = `%${filters.institute}%`;
+}
 
   sqlQuery += ' ORDER BY g.graduationDate';
 
