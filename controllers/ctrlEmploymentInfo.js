@@ -66,17 +66,12 @@ import { Op } from "sequelize";
 const addEmploymentLogic = async (data, userId, ip, transaction) => {
   const { startDate, newJobId, orderProgressStatus, endDate } = data;
 
-  const graduate = await Graduate.findOne({
-    where: { userId: userId },
-    transaction
-  });
-
+  const graduate = await Graduate.findOne({ where: { userId }, transaction });
   if (!graduate) throw new Error("Graduate not found");
 
   const job = await Job.findByPk(newJobId, { transaction });
   if (!job) throw new Error("Job not found");
 
-  // إنهاء العمل القديم إذا موجود
   const oldEmployment = await EmploymentInfo.findOne({
     where: { graduateId: graduate.id, orderProgressStatus: "تم القبول" },
     transaction
@@ -88,15 +83,14 @@ const addEmploymentLogic = async (data, userId, ip, transaction) => {
     await oldEmployment.save({ transaction });
   }
 
-  // إنشاء سجل العمل الجديد
   const newEmployment = await EmploymentInfo.create(
     {
       graduateId: graduate.id,
       startDate,
       jobId: job.id,
-      orderProgressStatus : orderProgressStatus || 'تم التقدم',
+      orderProgressStatus: orderProgressStatus || 'تم التقدم',
       endDate,
-      createdBy:userId
+      createdBy: userId
     },
     {
       transaction,
@@ -108,6 +102,7 @@ const addEmploymentLogic = async (data, userId, ip, transaction) => {
 
   return newEmployment;
 };
+
 const AddEmploymentInfo = async (req, res) => {
   const userId = req.user.id;
   const ip = req.ip;

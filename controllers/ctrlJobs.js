@@ -64,7 +64,6 @@ const createJobLogic = async (data, userId, transaction = null) => {
     applicationDeadline,
     status,
     companyURL,
-
   } = data;
 
   const newJob = await Job.create(
@@ -77,17 +76,17 @@ const createJobLogic = async (data, userId, transaction = null) => {
       priority,
       requirements,
       jobType,
-      postDate: postDate ? new Date(postDate) : new Date(), // أو قيمة افتراضية مناسبة
-applicationDeadline: applicationDeadline ? new Date(applicationDeadline) : null,
-
-    status,
-     companyURL,
-       },
-    { transaction ,createdBy: userId }
+      postDate: postDate ? new Date(postDate) : new Date(),
+      applicationDeadline: applicationDeadline ? new Date(applicationDeadline) : null,
+      status,
+      companyURL,
+    },
+    { transaction, createdBy: userId }
   );
 
   return newJob;
 };
+
 const AddJob = async (req, res) => {
   const userId = req.user.id;
 
@@ -442,51 +441,49 @@ const DeleteJob = async (req, res) => {
 // };
 
 const workForNotExistJob = async (req, res) => {
-  const userId = req.user.id;
-  const ip = req.ip;
+  const userId = req.user?.id || null;
+  const ip = req.ip || null;
+  const userAgent = req.get('User-Agent') || null;
   const { startDate } = req.body;
   const t = await sequelize.transaction();
 
-  let newJob = null; // تعريف متغير خارج try لتجنب undefined
+  let newJob = null;
 
   try {
-    // البحث عن الخريج المرتبط بالمستخدم
-    const graduate = await Graduate.findOne({
-      where: { userId },
-      transaction: t
-    });
+    const graduate = await Graduate.findOne({ where: { userId }, transaction: t });
 
     if (!graduate) {
       await t.rollback();
       await logAction({
         level: "warn",
         action: "workForNotExistJob",
+        entityId: null,
         userId,
+        ip,
+        userAgent,
         status: "fail",
         message: "No graduate associated with this user"
       });
       return res.status(404).json({ message: "No graduate associated with this user." });
     }
 
-    // إنشاء وظيفة جديدة
     newJob = await createJobLogic(req.body, userId, t);
 
-    // تحضير بيانات العمل للإضافة
-    req.body.newJobId = newJob.id;
+    req.body.newJobId = newJob?.id || null;
     req.body.orderProgressStatus = 'تم القبول';
     req.body.startDate = startDate || new Date();
 
-    // إضافة معلومات العمل
     const newEmploymentInfo = await ctrlEmploymentInfo.addEmploymentLogic(req.body, userId, ip, t);
 
     await t.commit();
 
-    // تسجيل النجاح
     await logAction({
       level: "info",
       action: "workForNotExistJob",
-      entityId: newJob.id,
+      entityId: newJob?.id || null,
       userId,
+      ip,
+      userAgent,
       status: "success",
       message: "Graduate assigned to new job"
     });
@@ -499,8 +496,10 @@ const workForNotExistJob = async (req, res) => {
     await logAction({
       level: "error",
       action: "workForNotExistJob",
-      entityId: newJob?.id || null, // استخدام ? لتجنب undefined
+      entityId: newJob?.id || null,
       userId,
+      ip,
+      userAgent,
       status: "fail",
       message: err.message
     });
@@ -508,7 +507,6 @@ const workForNotExistJob = async (req, res) => {
     return res.status(500).json({ error: err.message });
   }
 };
-
 
 
 // العمل لوظيفة موجودة
