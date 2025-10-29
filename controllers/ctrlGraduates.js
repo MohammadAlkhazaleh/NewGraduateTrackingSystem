@@ -54,49 +54,50 @@ export const getGraduates = async (req, res) => {
     const offset = (page - 1) * limit;
 
     // 2️⃣ جمع الفلاتر من الـ query
-    const { institute, major, batchNumber, graduationDate, status } = req.query;
+    const {
+      institute,
+      major,
+      batchNumber,
+      graduationDate,
+      status,
+      fullName,
+      nationalId,
+      phoneNumber
+    } = req.query;
 
-    // 3️⃣ إنشاء كائن الشروط الديناميكي
-    const whereConditions = {};
+    // 3️⃣ إنشاء كائن الشروط للـ Graduate
+    const gradWhere = {};
+    if (institute) gradWhere.institute = { [Op.like]: `%${institute}%` };
+    if (major) gradWhere.major = { [Op.like]: `%${major}%` };
+    if (batchNumber) gradWhere.batchNumber = { [Op.like]: `%${batchNumber}%` };
+    if (graduationDate) gradWhere.graduationDate = { [Op.like]: `%${graduationDate}%` };
+    if (status) gradWhere.status = { [Op.like]: `%${status}%` };
 
-    // استخدام LTRIM/RTRIM + LIKE مع N لبحث عربي صحيح
-    if (institute) {
-      whereConditions.institute = where(
-        literal("LTRIM(RTRIM([institute]))"),
-        { [Op.like]: `%${institute}%` }
-      );
+    // 4️⃣ إنشاء كائن الشروط للـ User
+    const userWhere = {};
+    if (fullName) {
+      const nameParts = fullName.trim().split(" ");
+      const firstNamePart = nameParts[0];
+      const lastNamePart = nameParts.slice(1).join(" ");
+      userWhere[Op.and] = [
+        { firstName: { [Op.like]: `%${firstNamePart}%` } },
+        { lastName: { [Op.like]: `%${lastNamePart}%` } }
+      ];
     }
+    if (nationalId) userWhere.nationalId = { [Op.like]: `%${nationalId}%` };
+    if (phoneNumber) userWhere.phoneNumber = { [Op.like]: `%${phoneNumber}%` };
 
-    if (major) {
-      whereConditions.major = where(
-        literal("LTRIM(RTRIM([major]))"),
-        { [Op.like]: `%${major}%` }
-      );
-    }
-
-    if (batchNumber) {
-      whereConditions.batchNumber = where(
-        literal("LTRIM(RTRIM([batchNumber]))"),
-        { [Op.like]: `%${batchNumber}%` }
-      );
-    }
-
-    if (graduationDate) {
-      // يمكن البحث بالعام أو كامل التاريخ
-      whereConditions.graduationDate = {
-        [Op.like]: `%${graduationDate}%`
-      };
-    }
-
-    if (status) {
-      whereConditions.status = where(
-        literal("LTRIM(RTRIM([status]))"),
-        { [Op.like]: `%${status}%` }
-      );
-    }
-
-    // 4️⃣ تنفيذ الاستعلام مع include + pagination + ترتيب حسب graduationDate
+    // 5️⃣ تنفيذ الاستعلام مع include + pagination
     const { count, rows: graduates } = await Graduate.findAndCountAll({
+      where: gradWhere,
+      include: [
+        {
+          model: User,
+          where: userWhere,
+          attributes: ["firstName", "lastName", "nationalId", "phoneNumber"],
+          required: true
+        }
+      ],
       attributes: [
         "Id",
         "batchNumber",
@@ -109,13 +110,6 @@ export const getGraduates = async (req, res) => {
         "status",
         "socialSecurityNumber",
       ],
-      where: whereConditions,
-      include: [
-        {
-          model: User,
-          attributes: ["firstName", "nationalId", "phoneNumber"],
-        },
-      ],
       limit,
       offset,
       order: [["graduationDate", "ASC"]],
@@ -123,7 +117,7 @@ export const getGraduates = async (req, res) => {
 
     const totalPages = Math.ceil(count / limit);
 
-    // 5️⃣ تسجيل العملية
+    // 6️⃣ تسجيل العملية
     logAction({
       level: "info",
       action: "getGraduates",
@@ -133,7 +127,7 @@ export const getGraduates = async (req, res) => {
       ip: req.ip,
     });
 
-    // 6️⃣ الرد بالنتيجة
+    // 7️⃣ الرد بالنتيجة
     res.status(200).json({
       graduates,
       pagination: {
