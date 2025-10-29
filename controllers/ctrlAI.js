@@ -1,7 +1,7 @@
 import axios from "axios";
 
 export const askAI = async (req, res) => {
-  try {
+  try {//
     const { question } = req.body;
     const aiResponse = await axios.post("https://nonencyclopedical-unperilously-aleida.ngrok-free.dev/ask", { question });
     res.status(200).json(aiResponse.data);
