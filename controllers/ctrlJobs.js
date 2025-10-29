@@ -118,7 +118,7 @@ const GetJobs = async (req, res) => {
   try {
     const user = req.user;
     let jobs;
-    
+
     const regionsMap = {
       "الشمال": ["المفرق", "عجلون", "جرش", "إربد"],
       "North": ["Mafraq", "Ajloun", "Jerash", "Irbid"],
@@ -127,14 +127,12 @@ const GetJobs = async (req, res) => {
       "الجنوب": ["الكرك", "معان", "العقبة"],
       "South": ["Karak", "Ma'an", "Aqaba"],
     };
+
     if (user.roleId === 1) {
       jobs = await Job.findAll({
         where: {
           deletedAt: null,
-          [Op.or]: [
-            { status: "مفتوحة" },
-            { status: null }
-          ]
+          [Op.or]: [{ status: "مفتوحة" }, { status: null }]
         },
         include: {
           model: User,
@@ -146,36 +144,35 @@ const GetJobs = async (req, res) => {
     } else if (user.roleId === 2) {
       const graduate = await Graduate.findOne({ where: { userId: user.id } });
       if (!graduate) return res.status(404).json({ message: "لم يتم العثور على بيانات الخريج" });
+
       const gradRegion = graduate.region;
-    
       const allowedRegions = regionsMap[gradRegion] ?? [gradRegion];
-   const jobs = await Job.findAll({
-  where: {
-    deletedAt: null,
-    [Op.and]: [
-      { [Op.or]: [{ status: "مفتوحة" }, { status: null }, { status: "" }] },
-      { location: { [Op.in]: allowedRegions } }
-    ]
-  },
-  include: {
-    model: User,
-    where: { roleId: 1, deletedAt: null },
-    attributes: [],
-    required: true,
-  },
-  order: [
-    // ترتيب مخصص حسب الأولوية: "عاجل" -> "مميزة" -> null/"" -> أي قيمة أخرى
-    [Sequelize.literal(`
-      CASE
-        WHEN priority = 'عاجل' THEN 1
-        WHEN priority = 'مميزة' THEN 2
-        WHEN priority IS NULL OR priority = '' THEN 3
-        ELSE 4
-      END
-    `), 'ASC'],
-    ['createdAt', 'DESC'] // ترتيب ثانوي حسب تاريخ الإنشاء داخل كل حالة
-  ],
-});
+
+      jobs = await Job.findAll({
+        where: {
+          deletedAt: null,
+          [Op.and]: [
+            { [Op.or]: [{ status: "مفتوحة" }, { status: null }, { status: "" }] },
+            { location: { [Op.in]: allowedRegions } }
+          ]
+        },
+        include: {
+          model: User,
+          where: { roleId: 1, deletedAt: null },
+          attributes: [],
+          required: true,
+        },
+        order: [['createdAt', 'DESC']],
+      });
+
+      const priorityOrder = { 'عاجل': 1, 'مميزة': 2, null: 3, '': 3 };
+      jobs.sort((a, b) => {
+        const aPriority = priorityOrder[a.priority?.trim()] ?? 4;
+        const bPriority = priorityOrder[b.priority?.trim()] ?? 4;
+        if (aPriority !== bPriority) return aPriority - bPriority;
+        return new Date(b.createdAt) - new Date(a.createdAt);
+      });
+
       logAction({
         level: "info",
         action: "getAllJobs",
@@ -185,6 +182,7 @@ const GetJobs = async (req, res) => {
         ip: req.ip,
       });
     }
+
     res.status(200).json(jobs);
   } catch (error) {
     console.error("Error fetching jobs:", error);
@@ -199,6 +197,8 @@ const GetJobs = async (req, res) => {
     res.status(500).json({ message: "حدث خطأ أثناء جلب الوظائف" });
   }
 };
+
+
 const getJobById = async (jobId) => {
   try {
     const job = await Job.findByPk(jobId);
@@ -445,18 +445,21 @@ const DeleteJob = async (req, res) => {
 const workForNotExistJob = async (req, res) => {
   const userId = req.user.id;
   const ip = req.ip;
-  const {startDate}=req.body;
+  const { startDate } = req.body;
   const t = await sequelize.transaction();
 
+  let newJob = null; // تعريف متغير خارج try لتجنب undefined
+
   try {
+    // البحث عن الخريج المرتبط بالمستخدم
     const graduate = await Graduate.findOne({
-      where: { userId: userId },
+      where: { userId },
       transaction: t
     });
 
     if (!graduate) {
       await t.rollback();
-      logAction({
+      await logAction({
         level: "warn",
         action: "workForNotExistJob",
         userId,
@@ -466,15 +469,21 @@ const workForNotExistJob = async (req, res) => {
       return res.status(404).json({ message: "No graduate associated with this user." });
     }
 
-    const newJob = await createJobLogic(req.body, userId, t);
+    // إنشاء وظيفة جديدة
+    newJob = await createJobLogic(req.body, userId, t);
+
+    // تحضير بيانات العمل للإضافة
     req.body.newJobId = newJob.id;
     req.body.orderProgressStatus = 'تم القبول';
     req.body.startDate = startDate || new Date();
+
+    // إضافة معلومات العمل
     const newEmploymentInfo = await ctrlEmploymentInfo.addEmploymentLogic(req.body, userId, ip, t);
 
     await t.commit();
 
-    logAction({
+    // تسجيل النجاح
+    await logAction({
       level: "info",
       action: "workForNotExistJob",
       entityId: newJob.id,
@@ -484,17 +493,23 @@ const workForNotExistJob = async (req, res) => {
     });
 
     return res.status(201).json({ newJob, newEmploymentInfo });
+
   } catch (err) {
     await t.rollback();
-    logAction({
+
+    await logAction({
       level: "error",
       action: "workForNotExistJob",
+      entityId: newJob?.id || null, // استخدام ? لتجنب undefined
+      userId,
       status: "fail",
       message: err.message
     });
+
     return res.status(500).json({ error: err.message });
   }
 };
+
 
 
 // العمل لوظيفة موجودة
