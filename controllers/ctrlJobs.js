@@ -129,6 +129,7 @@ const GetJobs = async (req, res) => {
     };
 
     if (user.roleId === 1) {
+      // صاحب عمل
       jobs = await Job.findAll({
         where: {
           deletedAt: null,
@@ -142,10 +143,11 @@ const GetJobs = async (req, res) => {
         },
       });
     } else if (user.roleId === 2) {
+      // خريج
       const graduate = await Graduate.findOne({ where: { userId: user.id } });
       if (!graduate) return res.status(404).json({ message: "لم يتم العثور على بيانات الخريج" });
 
-      const gradRegion = graduate.region;
+      const gradRegion = graduate.region?.trim();
       const allowedRegions = regionsMap[gradRegion] ?? [gradRegion];
 
       jobs = await Job.findAll({
@@ -162,15 +164,7 @@ const GetJobs = async (req, res) => {
           attributes: [],
           required: true,
         },
-        order: [['createdAt', 'DESC']],
-      });
-
-      const priorityOrder = { 'عاجل': 1, 'مميزة': 2, null: 3, '': 3 };
-      jobs.sort((a, b) => {
-        const aPriority = priorityOrder[a.priority?.trim()] ?? 4;
-        const bPriority = priorityOrder[b.priority?.trim()] ?? 4;
-        if (aPriority !== bPriority) return aPriority - bPriority;
-        return new Date(b.createdAt) - new Date(a.createdAt);
+        order: [['createdAt', 'DESC']], // ترتيب حسب تاريخ الإنشاء فقط
       });
 
       logAction({
@@ -197,7 +191,6 @@ const GetJobs = async (req, res) => {
     res.status(500).json({ message: "حدث خطأ أثناء جلب الوظائف" });
   }
 };
-
 
 const getJobById = async (jobId) => {
   try {
