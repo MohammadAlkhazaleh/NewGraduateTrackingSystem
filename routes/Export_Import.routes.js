@@ -1,8 +1,14 @@
 import { exportGraduates } from '../services/exportService.js';
 import { Router } from "express";
+import { authenticateToken, authorizeRoles } from "../middleware/auth.js";
+
 const router = Router();
 
-router.get('/', async (req, res) => {
+router.get(
+    '/',
+    authenticateToken,
+    authorizeRoles(1)
+    , async (req, res) => {
   console.log('Export is running');
 
   try {
