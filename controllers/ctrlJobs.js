@@ -405,6 +405,7 @@ const DeleteJob = async (req, res) => {
 const workForNotExistJob = async (req, res) => {
   const userId = req.user.id;
   const ip = req.ip;
+  const {startDate}=req.body;
   const t = await sequelize.transaction();
 
   try {
@@ -428,7 +429,7 @@ const workForNotExistJob = async (req, res) => {
     const newJob = await createJobLogic(req.body, userId, t);
     req.body.newJobId = newJob.id;
     req.body.orderProgressStatus = 'تم القبول';
-    req.body.startDate = new Date();
+    req.body.startDate = startDate || new Date();
     const newEmploymentInfo = await ctrlEmploymentInfo.addEmploymentLogic(req.body, userId, ip, t);
 
     await t.commit();
