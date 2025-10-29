@@ -520,21 +520,21 @@ export const validateLogin = (req, res, next) => {
 
   next();
 };
-// const nationalIdSchema = Joi.object({
-//   nationalId: Joi.string()
-//     .length(10)      // طول الـ nationalId 10 أحرف
-//     .pattern(/^\d+$/) // يجب أن يكون أرقام فقط
-//     .required(),
-// });
+const nationalIdSchema = Joi.object({
+  nationalId: Joi.string()
+    .length(10)      // طول الـ nationalId 10 أحرف
+    .pattern(/^\d+$/) // يجب أن يكون أرقام فقط
+    .required(),
+});
 
 
-// export const validateNationalId = (req, res, next) => {
-//   const { error } = nationalIdSchema.validate(req.params);
-//   if (error) {
-//     return res.status(400).json({ error: error.details[0].message });
-//   }
-//   next();
-// };
+export const validateNationalId = (req, res, next) => {
+  const { error } = nationalIdSchema.validate(req.params);
+  if (error) {
+    return res.status(400).json({ error: error.details[0].message });
+  }
+  next();
+};
 export default {
   // validateUserBody,
   // validateGraduateBody,
@@ -546,5 +546,5 @@ export default {
   validateCombinedAddJob_EmpInfo_ForNotExistJobSchemaData,
   validateLogin,
   validateUserAndGraduateBody,
- // validateNationalId
+  validateNationalId
 };
