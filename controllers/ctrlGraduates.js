@@ -45,7 +45,8 @@ import { Op } from "sequelize";
 //   }
 // };
 
-const getGraduates = async (req, res) => {
+
+export const getGraduates = async (req, res) => {
   try {
     // 1️⃣ إعداد الـ pagination
     const page = parseInt(req.query.page) || 1;
@@ -56,25 +57,45 @@ const getGraduates = async (req, res) => {
     const { institute, major, batchNumber, graduationDate, status } = req.query;
 
     // 3️⃣ إنشاء كائن الشروط الديناميكي
-    const where = {};
+    const whereConditions = {};
 
+    // استخدام LTRIM/RTRIM + LIKE مع N لبحث عربي صحيح
     if (institute) {
-      where.institute = { [Op.like]: `%${institute}%` }; // بحث جزئي
-    }
-    if (major) {
-      where.major = { [Op.like]: `%${major}%` };
-    }
-    if (batchNumber) {
-      where.batchNumber = { [Op.like]: `%${batchNumber}%` };
-    }
-    if (graduationDate) {
-      where.graduationDate = { [Op.like]: `%${graduationDate}%` }; // يسمح بالبحث بالعام فقط أو اليوم الكامل
-    }
-    if (status) {
-      where.status = { [Op.like]: `%${status}%` };
+      whereConditions.institute = where(
+        literal("LTRIM(RTRIM([institute]))"),
+        { [Op.like]: `%${institute}%` }
+      );
     }
 
-    // 4️⃣ تنفيذ الاستعلام مع include + pagination
+    if (major) {
+      whereConditions.major = where(
+        literal("LTRIM(RTRIM([major]))"),
+        { [Op.like]: `%${major}%` }
+      );
+    }
+
+    if (batchNumber) {
+      whereConditions.batchNumber = where(
+        literal("LTRIM(RTRIM([batchNumber]))"),
+        { [Op.like]: `%${batchNumber}%` }
+      );
+    }
+
+    if (graduationDate) {
+      // يمكن البحث بالعام أو كامل التاريخ
+      whereConditions.graduationDate = {
+        [Op.like]: `%${graduationDate}%`
+      };
+    }
+
+    if (status) {
+      whereConditions.status = where(
+        literal("LTRIM(RTRIM([status]))"),
+        { [Op.like]: `%${status}%` }
+      );
+    }
+
+    // 4️⃣ تنفيذ الاستعلام مع include + pagination + ترتيب حسب graduationDate
     const { count, rows: graduates } = await Graduate.findAndCountAll({
       attributes: [
         "Id",
@@ -88,7 +109,7 @@ const getGraduates = async (req, res) => {
         "status",
         "socialSecurityNumber",
       ],
-      where,
+      where: whereConditions,
       include: [
         {
           model: User,
@@ -102,7 +123,7 @@ const getGraduates = async (req, res) => {
 
     const totalPages = Math.ceil(count / limit);
 
-    // 5️⃣ تسجيل العملية (اختياري)
+    // 5️⃣ تسجيل العملية
     logAction({
       level: "info",
       action: "getGraduates",
@@ -134,7 +155,6 @@ const getGraduates = async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 };
-
 
 // const AddGraduate = async (req, res) => {
 //   const currentUserId  = req.user.id;
