@@ -75,15 +75,26 @@ export const getGraduates = async (req, res) => {
 
     // 4️⃣ إنشاء كائن الشروط للـ User
     const userWhere = {};
-    if (fullName) {
-      const nameParts = fullName.trim().split(" ");
-      const firstNamePart = nameParts[0];
-      const lastNamePart = nameParts.slice(1).join(" ");
-      userWhere[Op.and] = [
-        { firstName: { [Op.like]: `%${firstNamePart}%` } },
-        { lastName: { [Op.like]: `%${lastNamePart}%` } }
-      ];
-    }
+  if (fullName) {
+  const nameParts = fullName.trim().split(" ");
+
+  if (nameParts.length === 1) {
+    // اسم واحد → البحث في firstName أو lastName
+    userWhere[Op.or] = [
+      sequelize.where(sequelize.fn('LOWER', sequelize.col('firstName')), 'LIKE', `%${nameParts[0].toLowerCase()}%`),
+      sequelize.where(sequelize.fn('LOWER', sequelize.col('lastName')), 'LIKE', `%${nameParts[0].toLowerCase()}%`)
+    ];
+  } else {
+    // أكثر من كلمة → أول كلمة firstName والباقي lastName
+    const firstNamePart = nameParts[0];
+    const lastNamePart = nameParts.slice(1).join(" ");
+    userWhere[Op.and] = [
+      sequelize.where(sequelize.fn('LOWER', sequelize.col('firstName')), 'LIKE', `%${firstNamePart.toLowerCase()}%`),
+      sequelize.where(sequelize.fn('LOWER', sequelize.col('lastName')), 'LIKE', `%${lastNamePart.toLowerCase()}%`)
+    ];
+  }
+}
+
     if (nationalId) userWhere.nationalId = { [Op.like]: `%${nationalId}%` };
     if (phoneNumber) userWhere.phoneNumber = { [Op.like]: `%${phoneNumber}%` };
 
