@@ -226,10 +226,22 @@ const getJobById = async (jobId) => {
 };
 
 const UpdateJob = async (req, res) => {
-
   const { jobId } = req.params;
-  const { title, description, location, salary, employer, priority, requirements, jobType, postDate,applicationDeadline } = req.body;
-  const updatedBy= req.user.id;
+  const updatedBy = req.user.id;
+
+  const {
+    title,
+    description,
+    location,
+    salary,
+    employer,
+    priority,
+    requirements,
+    jobType,
+    postDate,
+    applicationDeadline
+  } = req.body;
+
   try {
     const job = await Job.findByPk(jobId);
     if (!job) {
@@ -242,18 +254,36 @@ const UpdateJob = async (req, res) => {
       });
       return res.status(404).json({ message: "No job with this Id." });
     }
-await job.update({ title, description, location, salary, employer, priority, requirements, jobType, postDate,applicationDeadline },{updatedBy :updatedBy});
- 
+
+    
+    const updateData = {
+      title,
+      description,
+      location,
+      salary,
+      employer,
+      priority,
+      requirements,
+      jobType,
+      postDate: postDate ? new Date(postDate) : job.postDate,
+      applicationDeadline: applicationDeadline ? new Date(applicationDeadline) : job.applicationDeadline,
+      updatedBy
+    };
+
+    // 3️⃣ تحديث الوظيفة
+    await job.update(updateData);
+
     logAction({
       level: "info",
       action: "updateJob",
       entityId: jobId,
-      updatedBy :updatedBy,
+      updatedBy: updatedBy,
       status: "success",
       message: "Job updated successfully"
     });
 
     res.status(200).json({ job });
+
   } catch (err) {
     logAction({
       level: "error",
@@ -265,6 +295,7 @@ await job.update({ title, description, location, salary, employer, priority, req
     res.status(500).json({ error: err.message });
   }
 };
+
 
 const DeleteJob = async (req, res) => {
   const { jobId } = req.params;
